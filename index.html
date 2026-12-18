@@ -607,9 +607,8 @@
 
     .projects-wrap {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 368px));
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
       gap: 14px;
-      max-width: 1160px;
     }
 
     .proj-card { display: flex; flex-direction: column; gap: 10px; }
@@ -654,9 +653,9 @@
     }
 
     .kanban-col {
-      width: 278px;
+      flex: 1 1 278px;
       min-width: 278px;
-      flex-shrink: 0;
+      max-width: 420px;
       background: var(--surface-subtle);
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -739,7 +738,6 @@
       border-radius: 14px;
       overflow: hidden;
       box-shadow: var(--shadow-sm);
-      max-width: 1520px;
     }
 
     .split-shell {
@@ -1496,6 +1494,19 @@
          ===================================================================== -->
     <section id="view-settings" class="is-hidden">
       <div class="settings-stack">
+        <div class="card">
+          <div class="section-head" style="margin-top:0;">
+            <h2 class="section-title">Getting started</h2>
+          </div>
+          <ul class="setting-desc" style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+            <li>Your data is saved in this browser only. Nobody else can see it. No login needed.</li>
+            <li><strong>+ Project</strong> (Sheet view) adds a project. Its short name becomes a filter button at the top. Rename it in the project's details.</li>
+            <li>Click a row number, the open icon next to a title, or a Kanban card to see and edit all details.</li>
+            <li>Back up now and then with <strong>Download pm-data.json</strong> below. Clearing your browser data deletes your rows.</li>
+            <li>This page updates itself when the app is improved. Your rows are never touched.</li>
+            <li>Same data on several computers: use <strong>GitHub sync</strong> below (needs a free GitHub account and your own private repo).</li>
+          </ul>
+        </div>
         <div class="card">
           <div class="section-head" style="margin-top:0;">
             <h2 class="section-title">Interface &amp; Navigation</h2>
@@ -3174,6 +3185,16 @@
             card.className = 'k-card';
             card.draggable = true;
             card.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', t.id));
+            card.tabIndex = 0;
+            card.style.cursor = 'pointer';
+            card.title = 'Open details';
+            card.addEventListener('click', (e) => {
+              if (e.target.closest('select')) return;
+              openPopover({ type: 'row-details', rowId: t.id });
+            });
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' && !e.target.closest('select')) openPopover({ type: 'row-details', rowId: t.id });
+            });
 
             const proj = document.createElement('div');
             proj.className = 'k-card-proj';
@@ -3483,6 +3504,32 @@
           titleField.appendChild(titleLbl);
           titleField.appendChild(titleTa);
           pop.appendChild(titleField);
+
+          if (isParent) {
+            // The project's short tag is the filter button at the top of the page
+            const tagField = document.createElement('div');
+            tagField.className = 'detail-field';
+            const tagLbl = document.createElement('label');
+            tagLbl.className = 'detail-label';
+            tagLbl.textContent = 'Filter button name (shown at the top)';
+            const tagInp = document.createElement('input');
+            tagInp.className = 'field';
+            tagInp.value = row.project || '';
+            tagInp.addEventListener('change', () => {
+              const val = tagInp.value.trim();
+              if (!val || val === row.project) return;
+              const old = row.project;
+              state.rows.forEach(x => {
+                if (x.id === row.id || x.parentId === row.id) { x.project = val; touchRow(x); }
+              });
+              if (prefs.focusFilter === old) { prefs.focusFilter = val; savePrefs(); }
+              saveData();
+              renderAll();
+            });
+            tagField.appendChild(tagLbl);
+            tagField.appendChild(tagInp);
+            pop.appendChild(tagField);
+          }
 
           // Structured metadata grid
           const grid = document.createElement('div');
