@@ -1,0 +1,4326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://api.github.com; base-uri 'none';" />
+  <title>Global PM by FYI Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN SYSTEM — Quiet Light-Grey Default & Matte Dark Graphite Toggle
+       Typography: Space Grotesk (headings/KPI/nav) + Inter (UI/tables/body)
+       Weights: 400 and 700 ONLY · Scale: 13px / 15px / 17px / 22px
+       ========================================================================= */
+    :root {
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --fs-label: 13px;
+      --fs-body: 15px;
+      --fs-heading: 17px;
+      --fs-kpi: 22px;
+
+      /* Light theme — soft off-white & dark graphite-grey inks (zero pure black) */
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8f9fb;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --line: #e2e5eb;
+      --line-strong: #c7ceda;
+      --hover: rgba(44, 49, 58, 0.05);
+      --active: rgba(44, 49, 58, 0.09);
+      --focus-ring: rgba(75, 85, 101, 0.45);
+      --scrim: rgba(44, 49, 58, 0.16);
+      --shadow-sm: 0 2px 8px rgba(44, 49, 58, 0.06);
+      --shadow-lg: 0 14px 36px rgba(44, 49, 58, 0.14);
+
+      --ink: #2c313a;
+      --ink-secondary: #5a6270;
+      --ink-muted: #767f8f;
+
+      /* Quiet whisper-tinted Gantt bars with crisp hairlines (WCAG >= 7:1) */
+      --bar-default: #e8ebf0;
+      --bar-default-border: #cdd3de;
+      --bar-default-ink: #2c313a;
+      --bar-parent: #7d8696;
+      --bar-done: #f1f3f6;
+      --bar-done-border: #dfe3ea;
+      --bar-done-ink: #767f8f;
+      --weekend-bg: #eceff4;
+
+      --signal-amber: #9e5c0c;
+      --signal-amber-bg: rgba(158, 92, 12, 0.11);
+      --signal-amber-bar: #faf1e4;
+      --signal-amber-border: #e2c295;
+      --signal-amber-ink: #7c4d12;
+
+      --signal-coral: #b33b3b;
+      --signal-coral-bg: rgba(179, 59, 59, 0.11);
+      --signal-coral-bar: #fbeded;
+      --signal-coral-border: #e5b7b7;
+      --signal-coral-ink: #8f2d2d;
+
+      --dep-line: #8a94a6;
+      --row-h: 38px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0e1014;
+      --surface: #16181d;
+      --surface-subtle: #1b1e24;
+      --surface-glass: rgba(22, 24, 29, 0.86);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(255, 255, 255, 0.22);
+      --hover: rgba(255, 255, 255, 0.06);
+      --active: rgba(255, 255, 255, 0.12);
+      --focus-ring: rgba(176, 186, 204, 0.48);
+      --scrim: rgba(8, 10, 14, 0.48);
+      --shadow-sm: 0 2px 10px rgba(8, 10, 14, 0.36);
+      --shadow-lg: 0 18px 42px rgba(8, 10, 14, 0.56);
+
+      --ink: #d8dde6;
+      --ink-secondary: #98a0ae;
+      --ink-muted: #7a8394;
+
+      --bar-default: #252932;
+      --bar-default-border: rgba(255, 255, 255, 0.14);
+      --bar-default-ink: #d8dde6;
+      --bar-parent: #7b8494;
+      --bar-done: #1b1e25;
+      --bar-done-border: rgba(255, 255, 255, 0.08);
+      --bar-done-ink: #7a8394;
+      --weekend-bg: rgba(255, 255, 255, 0.055);
+
+      --signal-amber: #eb9d42;
+      --signal-amber-bg: rgba(235, 157, 66, 0.15);
+      --signal-amber-bar: rgba(235, 157, 66, 0.16);
+      --signal-amber-border: rgba(235, 157, 66, 0.38);
+      --signal-amber-ink: #f0be7d;
+
+      --signal-coral: #e87575;
+      --signal-coral-bg: rgba(232, 117, 117, 0.15);
+      --signal-coral-bar: rgba(232, 117, 117, 0.16);
+      --signal-coral-border: rgba(232, 117, 117, 0.38);
+      --signal-coral-ink: #f2a2a2;
+
+      --dep-line: #6b7688;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: var(--fs-body);
+      font-weight: 400;
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: var(--font-ui);
+      font-size: var(--fs-label);
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .is-hidden { display: none !important; }
+
+    /* =========================================================================
+       WORKSPACE CANVAS — Zero Top Clutter, Strict Content-Fit Measure
+       ========================================================================= */
+    .workspace {
+      width: 100%;
+      padding: 24px 28px 96px;
+      transition: padding 180ms ease;
+    }
+
+    body[data-nav-style="vertical-left"] .workspace { padding-left: 72px; }
+    body[data-nav-style="vertical-right"] .workspace { padding-right: 72px; }
+    body[data-nav-style="apple-dock"] .workspace { padding-bottom: 108px; }
+
+    .top-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .focus-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .focus-pill {
+      padding: 5px 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .focus-pill:hover { background: var(--hover); color: var(--ink); }
+    .focus-pill.is-active { background: var(--active); color: var(--ink); }
+
+    .kpi-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-view-title {
+      font-family: var(--font-display);
+      font-size: var(--fs-heading);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .kpi-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+    }
+
+    .kpi-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: var(--fs-label);
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-stat strong {
+      font-family: var(--font-display);
+      font-size: var(--fs-kpi);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .kpi-stat.is-coral strong { color: var(--signal-coral); }
+    .kpi-stat.is-amber strong { color: var(--signal-amber); }
+
+    /* =========================================================================
+       FLOATING VERTICAL OVERLAY NAVIGATION (LEFT OR RIGHT)
+       ========================================================================= */
+    .glass {
+      background: var(--surface-glass);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+    }
+
+    .edge-trigger {
+      position: fixed;
+      top: 24px;
+      left: 16px;
+      z-index: 60;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .edge-trigger:hover { background: var(--surface); }
+
+    body[data-nav-style="vertical-right"] .edge-trigger {
+      left: auto;
+      right: 16px;
+    }
+
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: var(--scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .modal-scrim.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .vertical-drawer {
+      position: fixed;
+      top: 16px;
+      bottom: 16px;
+      left: 16px;
+      z-index: 80;
+      width: 244px;
+      max-width: calc(100vw - 32px);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-14px);
+      transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+    }
+
+    body[data-nav-style="vertical-right"] .vertical-drawer {
+      left: auto;
+      right: 16px;
+      transform: translateX(14px);
+    }
+
+    .vertical-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: var(--fs-heading);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .nav-btn:hover { background: var(--hover); color: var(--ink); }
+    .nav-btn.is-active { background: var(--active); color: var(--ink); font-weight: 700; }
+
+    .drawer-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-version {
+      padding: 2px 10px;
+      font-size: var(--fs-label);
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       FLOATING BOTTOM DOCK
+       ========================================================================= */
+    .apple-dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      padding: 0 10px;
+    }
+
+    .apple-dock {
+      pointer-events: auto;
+      height: 54px;
+      border-radius: 18px;
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      box-shadow: var(--shadow-lg);
+      max-width: 100%;
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 11px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .dock-btn:hover { background: var(--hover); color: var(--ink); }
+    .dock-btn.is-active { background: var(--active); color: var(--ink); }
+
+    .dock-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--line);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .dock-drawer {
+      pointer-events: auto;
+      width: 280px;
+      max-width: calc(100vw - 24px);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* =========================================================================
+       SHARED QUIET UI PRIMITIVES
+       ========================================================================= */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .measure { max-width: 780px; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 22px 0 12px;
+    }
+
+    .section-head:first-child { margin-top: 0; }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: var(--fs-heading);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .btn:hover { background: var(--hover); border-color: var(--line-strong); }
+    .btn.is-active { background: var(--active); border-color: var(--line-strong); }
+    .btn.is-danger { color: var(--signal-coral); border-color: var(--signal-coral-bg); }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: var(--hover); color: var(--ink); }
+
+    .field, .select-field {
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: var(--fs-label);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .select-field { max-width: 240px; text-overflow: ellipsis; }
+    .field:focus, .select-field:focus { border-color: var(--line-strong); background: var(--surface); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: var(--fs-label);
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-pill.is-blocked { color: var(--signal-coral); background: var(--signal-coral-bg); border-color: transparent; }
+    .status-pill.is-review { color: var(--signal-amber); background: var(--signal-amber-bg); border-color: transparent; }
+
+    /* =========================================================================
+       OVERVIEW VIEW — Strictly Content-Fit
+       ========================================================================= */
+    .quick-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick-add-row .field { flex: 1; min-width: 200px; }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+    }
+
+    .task-row:hover { background: var(--hover); }
+
+    .task-row-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-row input[type="checkbox"] {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--ink-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-row.is-done .task-text {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    .task-proj-label { font-weight: 700; color: var(--ink); margin-right: 6px; }
+
+    .task-date-meta {
+      font-size: var(--fs-label);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .projects-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 368px));
+      gap: 14px;
+      max-width: 1160px;
+    }
+
+    .proj-card { display: flex; flex-direction: column; gap: 10px; }
+    .proj-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .proj-card-title { font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; color: var(--ink); }
+    .proj-meta { font-size: var(--fs-label); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .proj-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
+
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: var(--fs-label);
+    }
+
+    .link-chip:hover { color: var(--ink); border-color: var(--line-strong); }
+
+    /* =========================================================================
+       KANBAN VIEW — Fixed-Width Columns + Touch Status Selector
+       ========================================================================= */
+    .kanban-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .kanban-board {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .kanban-col {
+      width: 278px;
+      min-width: 278px;
+      flex-shrink: 0;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kanban-col.is-dragover { border-color: var(--ink-secondary); background: var(--hover); }
+
+    .kanban-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kanban-col-title { font-family: var(--font-display); font-size: var(--fs-label); font-weight: 700; color: var(--ink); }
+    .kanban-count { font-size: var(--fs-label); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .kanban-cards { display: flex; flex-direction: column; gap: 8px; min-height: 44px; }
+
+    .k-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .k-card:active { cursor: grabbing; opacity: 0.78; }
+    .k-card-proj { font-size: var(--fs-label); color: var(--ink-muted); }
+    .k-card-title { font-size: var(--fs-label); font-weight: 700; color: var(--ink); }
+
+    .k-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: var(--fs-label);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .k-status-sel {
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .k-status-sel.is-blocked { color: var(--signal-coral); background: var(--signal-coral-bg); border-color: transparent; }
+    .k-status-sel.is-review { color: var(--signal-amber); background: var(--signal-amber-bg); border-color: transparent; }
+
+    /* =========================================================================
+       SMARTSHEET-STYLE SPLIT SHEET + GANTT VIEW (Pixel-Locked Alignment)
+       ========================================================================= */
+    .sheet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .sheet-frame {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      max-width: 1520px;
+    }
+
+    .split-shell {
+      display: flex;
+      height: min(68vh, 660px);
+      min-height: 360px;
+    }
+
+    .sheet-pane {
+      width: 58%;
+      min-width: 320px;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+    }
+
+    .split-resizer {
+      width: 6px;
+      cursor: col-resize;
+      background: transparent;
+      flex-shrink: 0;
+      transition: background 140ms ease;
+    }
+
+    .split-resizer:hover { background: var(--active); }
+
+    .gantt-pane {
+      flex: 1;
+      min-width: 280px;
+      overflow: auto;
+      position: relative;
+    }
+
+    /* border-collapse: separate guarantees exact 38px row height parity with Gantt */
+    .sheet-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--fs-label);
+      table-layout: fixed;
+    }
+
+    .sheet-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      height: 56px;
+      box-sizing: border-box;
+      text-align: left;
+      padding: 0 8px;
+      background: var(--surface-subtle);
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-table thead th.is-draggable { cursor: grab; }
+    .sheet-table thead th.is-draggable:active { cursor: grabbing; }
+    .sheet-table thead th.is-col-over { box-shadow: inset 3px 0 0 var(--ink); background: var(--hover); }
+
+    .sheet-table tbody tr { height: var(--row-h); }
+    .sheet-table tbody tr.is-parent td { background: var(--surface-subtle); }
+    .sheet-table tbody tr:hover td { background: var(--hover); }
+
+    .sheet-table td {
+      height: var(--row-h);
+      box-sizing: border-box;
+      padding: 0 7px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: middle;
+      color: var(--ink);
+    }
+
+    .cell-num { text-align: center; color: var(--ink-muted); font-variant-numeric: tabular-nums; cursor: pointer; }
+    .cell-num:hover { color: var(--ink); background: var(--hover); font-weight: 700; }
+
+    .open-row-btn {
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.45;
+      transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+    }
+
+    .sheet-table tbody tr:hover .open-row-btn,
+    .open-row-btn:focus-visible { opacity: 1; }
+    .open-row-btn:hover { background: var(--active); color: var(--ink); }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .detail-label {
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .detail-section {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cell-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .cell-title-wrap.is-child { padding-left: 18px; }
+
+    .chevron-btn {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chevron-btn:hover { background: var(--active); }
+
+    .cell-input {
+      width: 100%;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: var(--fs-label);
+      outline: none;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .is-parent .cell-input { font-weight: 700; }
+    .cell-input:focus { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+    .cell-select {
+      width: 100%;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: var(--ink-secondary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .cell-select.is-blocked { color: var(--signal-coral); }
+    .cell-select.is-review { color: var(--signal-amber); }
+
+    .date-btn {
+      width: 100%;
+      height: 26px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 0 3px;
+      font-size: var(--fs-label);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .date-btn:hover { background: var(--hover); }
+    .is-parent .date-btn { color: var(--ink-secondary); cursor: default; font-weight: 700; }
+
+    .cell-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .meta-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 24px;
+      padding: 0 4px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      font-size: var(--fs-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-icon-btn:hover { background: var(--active); color: var(--ink); }
+    .meta-icon-btn.has-items { color: var(--ink); font-weight: 700; }
+
+    /* Full-width bottom row entry bar beneath both panes */
+    .add-row-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--line);
+    }
+
+    .add-row-bar .field { flex: 1; min-width: 200px; max-width: 480px; }
+
+    /* Gantt Grid */
+    .gantt-inner { position: relative; user-select: none; }
+
+    .gantt-header {
+      height: 56px;
+      box-sizing: border-box;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 8;
+    }
+
+    .gantt-months { display: flex; height: 28px; border-bottom: 1px solid var(--line); }
+
+    .gantt-month-cell {
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 700;
+      color: var(--ink);
+      border-right: 1px solid var(--line);
+      white-space: nowrap;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .gantt-days { display: flex; height: 27px; }
+
+    .gantt-day-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--fs-label);
+      color: var(--ink-muted);
+      border-right: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .gantt-day-cell.is-weekend { background: var(--weekend-bg); }
+    .gantt-day-cell.is-today { color: var(--signal-coral); font-weight: 700; }
+
+    .gantt-rows { position: relative; }
+
+    .gantt-row {
+      height: var(--row-h);
+      box-sizing: border-box;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      display: flex;
+    }
+
+    .gantt-row.is-parent { background: var(--surface-subtle); }
+
+    .gantt-bg-cell {
+      height: 100%;
+      border-right: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .gantt-bg-cell.is-weekend { background: var(--weekend-bg); }
+
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: var(--signal-coral);
+      opacity: 0.65;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .gantt-svg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 7px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bar-default);
+      border: 1px solid var(--bar-default-border);
+      color: var(--bar-default-ink);
+      z-index: 6;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: var(--fs-label);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .gantt-bar:active { cursor: grabbing; }
+    .gantt-bar.is-blocked { background: var(--signal-coral-bar); border-color: var(--signal-coral-border); color: var(--signal-coral-ink); }
+    .gantt-bar.is-review { background: var(--signal-amber-bar); border-color: var(--signal-amber-border); color: var(--signal-amber-ink); }
+    .gantt-bar.is-done { background: var(--bar-done); border-color: var(--bar-done-border); color: var(--bar-done-ink); }
+
+    .bar-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .bar-handle.left { left: 0; }
+    .bar-handle.right { right: 0; }
+
+    /* Classic Smartsheet Parent Summary Roll-up Bar */
+    .gantt-parent-bar {
+      position: absolute;
+      top: 15px;
+      height: 5px;
+      background: var(--bar-parent);
+      border-radius: 2px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .gantt-parent-bar::before,
+    .gantt-parent-bar::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--bar-parent);
+    }
+
+    .gantt-parent-bar::before { left: 0; }
+    .gantt-parent-bar::after { right: 0; }
+
+    /* =========================================================================
+       POPOVER DRAWER (COMMENTS, IMAGES, COLUMNS, NEW PROJECT, ROW ACTIONS)
+       ========================================================================= */
+    .side-popover {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: 420px;
+      max-width: calc(100vw - 32px);
+      z-index: 95;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .comment-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      font-size: var(--fs-label);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .comment-meta { display: flex; justify-content: space-between; align-items: center; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .thumb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .thumb-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-subtle); }
+    .thumb-card img { width: 100%; height: 96px; object-fit: cover; display: block; cursor: pointer; }
+    .thumb-foot { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; font-size: var(--fs-label); color: var(--ink-muted); }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(14, 16, 20, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: pointer;
+    }
+
+    .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 12px; box-shadow: var(--shadow-lg); }
+
+    /* Quiet Floating Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      z-index: 130;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      font-size: var(--fs-label);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(420px, calc(100vw - 32px));
+    }
+
+    body[data-nav-style="apple-dock"] .toast { bottom: 86px; }
+
+    /* =========================================================================
+       SETTINGS VIEW — Tight Natural Width
+       ========================================================================= */
+    .settings-stack { display: flex; flex-direction: column; gap: 14px; max-width: 680px; }
+
+    .setting-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .setting-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .setting-label { font-family: var(--font-display); font-size: var(--fs-body); font-weight: 700; color: var(--ink); }
+    .setting-desc { font-size: var(--fs-label); color: var(--ink-muted); }
+
+    .seg-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+
+    .seg-btn {
+      padding: 6px 11px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    .sync-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .sync-status { font-size: var(--fs-label); color: var(--ink-secondary); margin-top: 8px; }
+
+    .footer-mark {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: var(--fs-label);
+      color: var(--ink-muted);
+      width: fit-content;
+    }
+
+    .footer-mark a { color: var(--ink-secondary); text-decoration: none; font-weight: 700; }
+    .footer-mark a:hover { text-decoration: underline; }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (Mobile 390px, iPad 820px, Laptop, Ultrawide)
+       ========================================================================= */
+    .mobile-split-tabs { display: none; gap: 6px; margin-bottom: 10px; }
+
+    @media (max-width: 900px) {
+      .workspace { padding: 16px 14px 96px !important; }
+      body[data-nav-style="vertical-left"] .workspace,
+      body[data-nav-style="vertical-right"] .workspace { padding-top: 64px !important; }
+      .edge-trigger { top: 14px; }
+      .split-shell { flex-direction: column; height: auto; max-height: none; min-height: 0; }
+      .sheet-pane { width: 100% !important; min-width: 0; max-height: 62vh; border-right: 0; border-bottom: 1px solid var(--line); }
+      .split-resizer { display: none; }
+      .gantt-pane { width: 100%; min-width: 0; max-height: 62vh; }
+      .mobile-split-tabs { display: inline-flex; }
+      .split-shell[data-mobile-pane="sheet"] .gantt-pane { display: none; }
+      .split-shell[data-mobile-pane="gantt"] .sheet-pane { display: none; }
+      .sync-grid { grid-template-columns: 1fr; }
+      .projects-wrap { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .apple-dock { padding: 0 5px; gap: 1px; }
+      .dock-btn { padding: 7px 8px; }
+      .dock-sep { margin: 0 2px; }
+    }
+  </style>
+</head>
+<body data-nav-style="vertical-left">
+  <!-- Floating Vertical Edge Trigger -->
+  <button id="edge-trigger" class="edge-trigger glass" type="button" aria-label="Open navigation menu">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg>
+  </button>
+
+  <!-- Scrim for modal overlays -->
+  <div id="modal-scrim" class="modal-scrim"></div>
+
+  <!-- OPTION A: Vertical Modal Overlay Drawer (Left or Right) -->
+  <aside id="vertical-drawer" class="vertical-drawer glass" aria-label="Navigation menu">
+    <div>
+      <div class="drawer-head">
+        <span class="drawer-title">Global PM</span>
+        <button id="close-drawer" class="icon-btn" type="button" aria-label="Close menu">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn is-active" data-view="sheet" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="7" y1="18" x2="21" y2="18"/></svg>
+          Sheet &amp; Gantt
+        </button>
+        <button class="nav-btn" data-view="overview" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="nav-btn" data-view="kanban" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg>
+          Kanban
+        </button>
+        <button class="nav-btn" data-view="ideas" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          Idea Inbox
+        </button>
+      </nav>
+    </div>
+    <div class="drawer-foot">
+      <button class="nav-btn" data-view="settings" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </button>
+      <button id="quick-theme-btn" class="nav-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="quick-theme-label">Switch to Dark</span>
+      </button>
+      <div class="drawer-version tabular">v1.0.0</div>
+    </div>
+  </aside>
+
+  <!-- OPTION B: Floating Bottom Dock -->
+  <div id="apple-dock-wrap" class="apple-dock-wrap is-hidden">
+    <div id="dock-drawer" class="dock-drawer glass is-hidden">
+      <button class="nav-btn" data-view="settings" type="button">Settings (Menu, Theme &amp; Sync)</button>
+      <button id="dock-theme-btn" class="nav-btn" type="button">Toggle Light / Dark Mode</button>
+    </div>
+    <nav class="apple-dock glass" aria-label="Floating bottom dock">
+      <button class="dock-btn is-active" data-view="sheet" type="button">Gantt</button>
+      <button class="dock-btn" data-view="overview" type="button">Overview</button>
+      <button class="dock-btn" data-view="kanban" type="button">Kanban</button>
+      <button class="dock-btn" data-view="ideas" type="button">Ideas</button>
+      <span class="dock-sep"></span>
+      <button id="dock-more-btn" class="dock-btn" type="button">
+        Menu
+        <svg id="dock-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" style="transition:transform 160ms ease;"><path d="M2 6.5l3-3 3 3"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Strict Content-Fit KPI Strip -->
+    <header class="top-strip">
+      <div class="kpi-pill" aria-label="Workspace summary">
+        <span class="kpi-view-title" id="current-view-title">Sheet &amp; Gantt</span>
+        <span class="kpi-sep"></span>
+        <span class="kpi-stat"><strong id="kpi-projects">6</strong> Projects</span>
+        <span class="kpi-stat"><strong id="kpi-open">0</strong> Open</span>
+        <span class="kpi-stat is-coral"><strong id="kpi-attention">0</strong> Attention</span>
+        <span class="kpi-stat is-amber"><strong id="kpi-ideas">0</strong> Ideas</span>
+      </div>
+    </header>
+
+    <!-- One-Click Focus Filter (Revenue First vs. Product Slices) -->
+    <div class="focus-bar" id="focus-bar" role="group" aria-label="Focus filter">
+      <button class="focus-pill is-active" data-focus="all" type="button">All</button>
+      <button class="focus-pill" data-focus="revenue" type="button">Revenue &amp; Outreach</button>
+      <span id="focus-projects" style="display: contents"></span>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 1: SMARTSHEET-STYLE SHEET + GANTT
+         ===================================================================== -->
+    <section id="view-sheet">
+      <div class="sheet-toolbar">
+        <select id="sheet-project-filter" class="select-field" aria-label="Filter by project">
+          <option value="all">All projects</option>
+        </select>
+        <select id="sheet-sort" class="select-field" aria-label="Sort rows">
+          <option value="manual">Sort: Project order</option>
+          <option value="activity">Sort: Latest activity</option>
+          <option value="start">Sort: Start date</option>
+          <option value="end">Sort: End date</option>
+          <option value="status">Sort: Priority / status</option>
+        </select>
+        <div class="seg-group" role="group" aria-label="Timeline zoom">
+          <button id="zoom-days" class="seg-btn is-active" type="button">Days</button>
+          <button id="zoom-weeks" class="seg-btn" type="button">Weeks</button>
+        </div>
+        <button id="btn-expand-all" class="btn" type="button">Expand all</button>
+        <button id="btn-collapse-all" class="btn" type="button">Roll up all</button>
+        <button id="btn-add-col" class="btn" type="button">Columns</button>
+        <button id="btn-add-parent" class="btn" type="button">+ Project</button>
+      </div>
+
+      <div class="mobile-split-tabs seg-group" id="mobile-split-tabs">
+        <button class="seg-btn is-active" data-mpane="sheet" type="button">Sheet</button>
+        <button class="seg-btn" data-mpane="gantt" type="button">Gantt</button>
+      </div>
+
+      <div class="sheet-frame">
+        <div class="split-shell" id="split-shell" data-mobile-pane="sheet">
+          <div class="sheet-pane" id="sheet-pane">
+            <table class="sheet-table" id="sheet-table">
+              <thead id="sheet-thead"></thead>
+              <tbody id="sheet-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="split-resizer" id="split-resizer" title="Drag to resize panes"></div>
+
+          <div class="gantt-pane" id="gantt-pane">
+            <div class="gantt-inner" id="gantt-inner"></div>
+          </div>
+        </div>
+
+        <form class="add-row-bar" id="sheet-add-form">
+          <select id="sheet-add-parent" class="select-field" aria-label="Parent project"></select>
+          <input id="sheet-add-title" class="field" type="text" placeholder="+ Add subtask row and press Enter..." required />
+          <button class="btn" type="submit">Add row</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: OVERVIEW (Action Items + Compact Project Cards)
+         ===================================================================== -->
+    <section id="view-overview" class="is-hidden">
+      <div class="measure">
+        <div class="section-head">
+          <h2 class="section-title">Action Items</h2>
+          <button id="copy-tasks-md" class="btn" type="button">Copy as Markdown</button>
+        </div>
+        <div class="card">
+          <form class="quick-add-row" id="overview-add-form">
+            <select id="overview-add-parent" class="select-field" aria-label="Project"></select>
+            <input id="overview-add-title" class="field" type="text" placeholder="Add a new action item..." required />
+            <button class="btn" type="submit">Add task</button>
+          </form>
+          <div class="task-list" id="overview-task-list"></div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Active Projects</h2>
+      </div>
+      <div class="projects-wrap" id="overview-projects"></div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: KANBAN (Trello-Style, Fixed Columns + Touch Status)
+         ===================================================================== -->
+    <section id="view-kanban" class="is-hidden">
+      <div class="kanban-controls">
+        <select id="kanban-project-filter" class="select-field" aria-label="Filter Kanban by project">
+          <option value="all">All projects</option>
+        </select>
+        <form id="kanban-add-form" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="kanban-add-parent" class="select-field" aria-label="Project"></select>
+          <input id="kanban-add-title" class="field" type="text" placeholder="Add Kanban card..." required />
+          <button class="btn" type="submit">Add card</button>
+        </form>
+      </div>
+      <div class="kanban-board" id="kanban-board"></div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 4: IDEA INBOX
+         ===================================================================== -->
+    <section id="view-ideas" class="is-hidden">
+      <div class="measure">
+        <div class="section-head">
+          <h2 class="section-title">Global Ideas Inbox</h2>
+          <button id="copy-ideas-md" class="btn" type="button">Copy as Markdown</button>
+        </div>
+        <div class="card">
+          <form class="quick-add-row" id="idea-add-form">
+            <select id="idea-project" class="select-field" aria-label="Project"></select>
+            <input id="idea-text" class="field" type="text" placeholder="Capture an idea without switching windows..." required />
+            <button class="btn" type="submit">Add idea</button>
+          </form>
+          <div class="task-list" id="idea-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 5: SETTINGS (Navigation, Theme, Private GitHub Sync, Backup)
+         ===================================================================== -->
+    <section id="view-settings" class="is-hidden">
+      <div class="settings-stack">
+        <div class="card">
+          <div class="section-head" style="margin-top:0;">
+            <h2 class="section-title">Interface &amp; Navigation</h2>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Navigation Menu Style</div>
+              <div class="setting-desc">Switch between a floating side menu or a bottom dock.</div>
+            </div>
+            <div class="seg-group" id="set-nav-group">
+              <button class="seg-btn is-active" data-nav-opt="vertical-left" type="button">Left Vertical</button>
+              <button class="seg-btn" data-nav-opt="vertical-right" type="button">Right Vertical</button>
+              <button class="seg-btn" data-nav-opt="apple-dock" type="button">Apple Dock</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Appearance</div>
+              <div class="setting-desc">Quiet light-grey default or dark matte graphite.</div>
+            </div>
+            <div class="seg-group" id="set-theme-group">
+              <button class="seg-btn is-active" data-theme-opt="light" type="button">Light</button>
+              <button class="seg-btn" data-theme-opt="dark" type="button">Dark</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Default Timeline Scale</div>
+              <div class="setting-desc">Choose daily or Monday-aligned weekly columns in Gantt.</div>
+            </div>
+            <div class="seg-group" id="set-zoom-group">
+              <button class="seg-btn is-active" data-zoom-opt="days" type="button">Days</button>
+              <button class="seg-btn" data-zoom-opt="weeks" type="button">Weeks</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-top:0;">
+            <h2 class="section-title">Private GitHub Sync (On-the-Go Mobile)</h2>
+          </div>
+          <div class="setting-desc">
+            Use a Fine-Grained Personal Access Token scoped strictly to Contents (Read &amp; Write) on one private repo. Tokens are never saved into pm-data.json.
+          </div>
+          <div class="sync-grid">
+            <input id="gh-repo" class="field" type="text" placeholder="owner/global-pm" autocomplete="off" />
+            <input id="gh-branch" class="field" type="text" placeholder="main" value="main" autocomplete="off" />
+            <input id="gh-path" class="field" type="text" placeholder="pm-data.json" value="pm-data.json" autocomplete="off" />
+            <input id="gh-token" class="field" type="password" placeholder="Fine-grained GitHub token" autocomplete="off" />
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--ink-secondary); cursor:pointer;">
+            <input id="gh-session-only" type="checkbox" checked />
+            Session-only token (clears automatically when tab closes — safest)
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+            <button id="gh-save-cfg" class="btn" type="button">Save sync settings</button>
+            <button id="gh-pull" class="btn" type="button">Pull from GitHub</button>
+            <button id="gh-push" class="btn" type="button">Push to GitHub</button>
+            <button id="gh-clear-token" class="btn is-danger" type="button">Clear token</button>
+          </div>
+          <div id="gh-status" class="sync-status">Not connected yet. Local edits save automatically on this device.</div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-top:0;">
+            <h2 class="section-title">Data Backup &amp; Restore</h2>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="btn-export-json" class="btn" type="button">Download pm-data.json</button>
+            <label class="btn" style="cursor:pointer;">
+              Import pm-data.json
+              <input id="input-import-json" type="file" accept="application/json" style="display:none;" />
+            </label>
+            <button id="btn-reset-data" class="btn is-danger" type="button">Reset to seed data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-mark tabular">
+      Global PM v1.0.0 · Powered by <a href="https://fyi-lab.is" target="_blank" rel="noopener noreferrer">fyi-lab.is</a>
+    </footer>
+  </div>
+
+  <!-- Row Popover (Comments, Images, Columns, Add Project, Row Details) -->
+  <aside id="side-popover" class="side-popover glass is-hidden" aria-label="Details panel"></aside>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox is-hidden">
+    <img id="lightbox-img" alt="Attachment preview" />
+  </div>
+
+  <!-- Quiet Toast Notification -->
+  <div id="toast" class="toast glass is-hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const APP_VERSION = '1.0.0';
+      const STORAGE_DATA = 'gpm_v1_data';
+      const STORAGE_PREFS = 'gpm_v1_prefs';
+      const STORAGE_GH = 'gpm_v1_gh_cfg';
+      const STORAGE_GH_TOKEN = 'gpm_v1_gh_token';
+
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      const STATUSES = ['To Do', 'In Progress', 'Review', 'Blocked', 'Waiting', 'Done'];
+      const ALLOWED_IMG_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+      const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+      function todayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const SEED_DATA = {
+        "version": "1.0.0",
+        "updatedAt": "2027-01-01",
+        "merge": false,
+        "customColumns": [
+          {
+            "id": "owner",
+            "label": "Owner",
+            "type": "text"
+          },
+          {
+            "id": "track",
+            "label": "Track",
+            "type": "text"
+          }
+        ],
+        "rows": [
+          {
+            "id": "example-1",
+            "parentId": null,
+            "collapsed": false,
+            "title": "Example project (rename or delete me)",
+            "project": "My project",
+            "track": "rd",
+            "status": "To Do",
+            "start": "2027-01-04",
+            "end": "2027-01-29",
+            "updatedAt": "2027-01-01",
+            "deps": [],
+            "comments": [],
+            "images": [],
+            "custom": {
+              "owner": "",
+              "track": ""
+            },
+            "links": []
+          },
+          {
+            "id": "example-2",
+            "parentId": "example-1",
+            "collapsed": false,
+            "title": "Example task",
+            "project": "My project",
+            "track": "rd",
+            "status": "To Do",
+            "start": "2027-01-04",
+            "end": "2027-01-08",
+            "updatedAt": "2027-01-01",
+            "deps": [],
+            "comments": [],
+            "images": [],
+            "custom": {
+              "owner": "",
+              "track": ""
+            },
+            "links": []
+          }
+        ]
+      };
+
+      /* ---- Security & Validation Helpers ---- */
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeHref(url) {
+        const s = String(url || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+        if (/^(https?:|file:|conversation:)/i.test(s)) return s;
+        return '#';
+      }
+
+      function safeImageDataUrl(url) {
+        const s = String(url || '').trim();
+        if (s.length > 450000) return null;
+        if (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)) return s;
+        return null;
+      }
+
+      function safeISODate(val, fallback) {
+        const s = String(val || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return fallback;
+        if (s < '2020-01-01' || s > '2035-12-31') return fallback;
+        if (fmtISO(parseDate(s)) !== s) return fallback;
+        return s;
+      }
+
+      function sanitizeState(raw) {
+        if (!raw || typeof raw !== 'object' || !Array.isArray(raw.rows)) return null;
+        const today = todayISO();
+
+        const cleanCols = [];
+        const seenCols = new Set();
+        const rawCols = Array.isArray(raw.customColumns) ? raw.customColumns : [];
+        rawCols.forEach(c => {
+          if (!c || typeof c !== 'object') return;
+          const id = String(c.id || '').trim();
+          if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || FORBIDDEN_KEYS.has(id) || seenCols.has(id)) return;
+          seenCols.add(id);
+          const type = ['text', 'number', 'date'].includes(c.type) ? c.type : 'text';
+          cleanCols.push({ id, label: String(c.label || id).slice(0, 40), type });
+        });
+
+        const cleanRows = [];
+        raw.rows.forEach(r => {
+          if (!r || typeof r !== 'object') return;
+          const id = String(r.id || '').trim();
+          if (!id || id.length > 64) return;
+          const start = safeISODate(r.start, today);
+          let end = safeISODate(r.end, start);
+          if (end < start) end = start;
+          const status = STATUSES.includes(r.status) ? r.status : 'To Do';
+
+          const custom = {};
+          if (r.custom && typeof r.custom === 'object') {
+            cleanCols.forEach(col => {
+              if (Object.prototype.hasOwnProperty.call(r.custom, col.id) && !FORBIDDEN_KEYS.has(col.id)) {
+                custom[col.id] = String(r.custom[col.id] == null ? '' : r.custom[col.id]).slice(0, 200);
+              }
+            });
+          }
+
+          const comments = Array.isArray(r.comments) ? r.comments.slice(0, 100).map(c => ({
+            id: String((c && c.id) || ('c_' + Math.random().toString(36).slice(2, 8))),
+            date: safeISODate(c && c.date, today),
+            text: String((c && c.text) || '').slice(0, 1000)
+          })).filter(c => c.text) : [];
+
+          const images = Array.isArray(r.images) ? r.images.slice(0, 12).map(img => {
+            const safeUrl = safeImageDataUrl(img && img.dataUrl);
+            if (!safeUrl) return null;
+            return {
+              id: String((img && img.id) || ('img_' + Math.random().toString(36).slice(2, 8))),
+              name: String((img && img.name) || 'image').slice(0, 40),
+              dataUrl: safeUrl
+            };
+          }).filter(Boolean) : [];
+
+          const links = Array.isArray(r.links) ? r.links.slice(0, 10).map(l => ({
+            label: String((l && l.label) || 'Link').slice(0, 40),
+            href: safeHref(l && l.href)
+          })).filter(l => l.href !== '#') : [];
+
+          cleanRows.push({
+            id,
+            parentId: r.parentId ? String(r.parentId) : null,
+            collapsed: Boolean(r.collapsed),
+            title: String(r.title || 'Untitled').slice(0, 240),
+            project: String(r.project || 'General').slice(0, 80),
+            track: r.track === 'revenue' ? 'revenue' : 'rd',
+            status,
+            start,
+            end,
+            updatedAt: safeISODate(r.updatedAt, start),
+            deps: Array.isArray(r.deps) ? r.deps.map(String).slice(0, 20) : [],
+            comments,
+            images,
+            custom,
+            ...(links.length ? { links } : {})
+          });
+        });
+
+        const cleanIdeas = Array.isArray(raw.ideas) ? raw.ideas.slice(0, 300).map(i => ({
+          id: String((i && i.id) || ('i_' + Math.random().toString(36).slice(2, 8))),
+          date: safeISODate(i && i.date, today),
+          project: String((i && i.project) || 'Quick Capture').slice(0, 80),
+          text: String((i && i.text) || '').slice(0, 1000)
+        })).filter(i => i.text) : [];
+
+        return {
+          version: APP_VERSION,
+          updatedAt: safeISODate(raw.updatedAt, today),
+          customColumns: cleanCols,
+          rows: cleanRows,
+          ideas: cleanIdeas
+        };
+      }
+
+      /* ---- UTF-8 Safe Base64 (No deprecated escape/unescape) ---- */
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const bin = atob(b64.replace(/\s+/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      /* ---- Date Helpers (UTC-safe YYYY-MM-DD) ---- */
+      function parseDate(s) {
+        const [y, m, d] = String(s || todayISO()).split('-').map(Number);
+        return new Date(Date.UTC(y || 2026, (m || 12) - 1, d || 15));
+      }
+
+      function fmtISO(dt) {
+        const y = dt.getUTCFullYear();
+        const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(dt.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(iso, n) {
+        const dt = parseDate(iso);
+        dt.setUTCDate(dt.getUTCDate() + n);
+        return fmtISO(dt);
+      }
+
+      function diffDays(a, b) {
+        return Math.round((parseDate(b) - parseDate(a)) / 86400000);
+      }
+
+      function durationDays(start, end) {
+        return Math.max(1, diffDays(start, end) + 1);
+      }
+
+      function fmtMonthDay(iso) {
+        const dt = parseDate(iso);
+        return `${MONTHS[dt.getUTCMonth()]} ${String(dt.getUTCDate()).padStart(2, '0')}`;
+      }
+
+      /* ---- Toast Helper ---- */
+      let toastTimer = null;
+      function showToast(message, actionLabel, actionFn) {
+        const el = document.getElementById('toast');
+        el.innerHTML = '';
+        const span = document.createElement('span');
+        span.textContent = message;
+        el.appendChild(span);
+        if (actionLabel && typeof actionFn === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn';
+          btn.style.padding = '4px 9px';
+          btn.textContent = actionLabel;
+          btn.addEventListener('click', () => {
+            el.classList.add('is-hidden');
+            actionFn();
+          });
+          el.appendChild(btn);
+        }
+        el.classList.remove('is-hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('is-hidden'), actionLabel ? 6500 : 3200);
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg);
+          } catch {
+            showToast('Clipboard blocked by browser.');
+          }
+          ta.remove();
+        }
+      }
+
+      /* ---- State Persistence (with Non-Destructive Seed Task Merge) ---- */
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DATA);
+          if (raw) {
+            const clean = sanitizeState(JSON.parse(raw));
+            if (clean) {
+              const existingIds = new Set(clean.rows.map(r => r.id));
+              const seedById = new Map(SEED_DATA.rows.map(sr => [sr.id, sr]));
+              let addedAny = false;
+              // Files win when they change: if SEED_DATA has a new seedRev, refresh every row that exists in the files
+              // (title, status, dates, links), keep the browser's own new rows, and keep comments added in the browser.
+              const SEED_REV_KEY = 'gpm_v1_seedrev';
+              let appliedRev = null;
+              try { appliedRev = localStorage.getItem(SEED_REV_KEY); } catch {}
+              if (SEED_DATA.merge !== false && SEED_DATA.seedRev && appliedRev !== SEED_DATA.seedRev) {
+                const seedClean = sanitizeState(JSON.parse(JSON.stringify(SEED_DATA)));
+                const fresh = new Map(seedClean.rows.map(r => [r.id, r]));
+                clean.rows = clean.rows.map(r => {
+                  const sr = fresh.get(r.id);
+                  if (!sr) return r;
+                  const seen = new Set(sr.comments.map(c => c.id));
+                  const extra = (r.comments || []).filter(c => !seen.has(c.id));
+                  return Object.assign({}, sr, {
+                    collapsed: r.collapsed,
+                    comments: sr.comments.concat(extra),
+                    images: (r.images && r.images.length) ? r.images : sr.images
+                  });
+                });
+                try { localStorage.setItem(SEED_REV_KEY, SEED_DATA.seedRev); } catch {}
+                addedAny = true;
+              }
+              if (!clean.customColumns.some(c => c.id === 'track')) {
+                clean.customColumns.push({ id: 'track', label: 'Track', type: 'text' });
+                addedAny = true;
+              }
+              clean.rows.forEach(r => {
+                const sr = seedById.get(r.id);
+                if (sr && (!r.custom || !r.custom.track)) {
+                  r.track = sr.track;
+                  if (!r.custom) r.custom = {};
+                  r.custom.track = sr.custom.track;
+                  addedAny = true;
+                }
+              });
+              if (SEED_DATA.merge !== false) SEED_DATA.rows.forEach(sr => {
+                if (!existingIds.has(sr.id)) {
+                  const copy = JSON.parse(JSON.stringify(sr));
+                  if (copy.parentId) {
+                    const pIdx = clean.rows.findIndex(x => x.id === copy.parentId);
+                    if (pIdx >= 0) {
+                      let ins = pIdx + 1;
+                      while (ins < clean.rows.length && clean.rows[ins].parentId === copy.parentId) ins++;
+                      clean.rows.splice(ins, 0, copy);
+                    } else {
+                      clean.rows.push(copy);
+                    }
+                  } else {
+                    clean.rows.push(copy);
+                  }
+                  addedAny = true;
+                }
+              });
+              if (addedAny) {
+                try { localStorage.setItem(STORAGE_DATA, JSON.stringify(clean)); } catch {}
+              }
+              return clean;
+            }
+          }
+        } catch {}
+        return sanitizeState(JSON.parse(JSON.stringify(SEED_DATA)));
+      }
+
+      function saveData() {
+        state.updatedAt = todayISO();
+        try {
+          localStorage.setItem(STORAGE_DATA, JSON.stringify(state));
+        } catch {
+          showToast('Storage full: remove large attachments or export pm-data.json.');
+        }
+      }
+
+      function touchRow(r) {
+        if (r) r.updatedAt = todayISO();
+      }
+
+      function loadPrefs() {
+        const defaults = {
+          theme: 'light',
+          navStyle: 'vertical-left',
+          zoom: 'days',
+          view: 'sheet',
+          focusFilter: 'all',
+          sheetFilter: 'all',
+          kanbanFilter: 'all',
+          sortBy: 'manual',
+          columnOrder: ['status', 'start', 'end', 'dur', 'dep', 'updated', 'col:owner', 'col:track']
+        };
+        try {
+          return Object.assign(defaults, JSON.parse(localStorage.getItem(STORAGE_PREFS) || '{}'));
+        } catch { return defaults; }
+      }
+
+      function savePrefs() {
+        try { localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs)); } catch {}
+      }
+
+      let state = loadData();
+      let prefs = loadPrefs();
+      let drawerOpen = false;
+      let dockMenuOpen = false;
+      let activePopover = null;
+      let lastDeletedSnapshot = null;
+      let resetArmed = false;
+
+      /* ---- Pure Roll-up & Hierarchy Engine (Never mutates private keys onto state) ---- */
+      function computeRowMetrics() {
+        const byId = new Map();
+        const metrics = new Map();
+        const childrenByParent = new Map();
+
+        state.rows.forEach((r, idx) => {
+          byId.set(r.id, r);
+          metrics.set(r.id, {
+            num: idx + 1,
+            start: r.start,
+            end: r.end,
+            status: r.status,
+            latestActivity: r.updatedAt || r.start,
+            done: 0,
+            total: 0
+          });
+          if (r.parentId) {
+            if (!childrenByParent.has(r.parentId)) childrenByParent.set(r.parentId, []);
+            childrenByParent.get(r.parentId).push(r);
+          }
+        });
+
+        state.rows.forEach(r => {
+          if (!r.parentId) {
+            const m = metrics.get(r.id);
+            const kids = childrenByParent.get(r.id) || [];
+            m.total = kids.length;
+            if (kids.length) {
+              let minS = kids[0].start;
+              let maxE = kids[0].end;
+              let maxAct = m.latestActivity;
+              let done = 0;
+              let hasBlocked = false;
+              let hasReview = false;
+              let hasInProg = false;
+              let hasWaiting = false;
+              kids.forEach(k => {
+                if (k.start < minS) minS = k.start;
+                if (k.end > maxE) maxE = k.end;
+                const kAct = k.updatedAt || k.start;
+                if (kAct > maxAct) maxAct = kAct;
+                if (k.status === 'Done') done++;
+                if (k.status === 'Blocked') hasBlocked = true;
+                if (k.status === 'Review') hasReview = true;
+                if (k.status === 'In Progress') hasInProg = true;
+                if (k.status === 'Waiting') hasWaiting = true;
+              });
+              m.start = minS;
+              m.end = maxE;
+              m.latestActivity = maxAct;
+              m.done = done;
+              if (done === kids.length) m.status = 'Done';
+              else if (hasBlocked) m.status = 'Blocked';
+              else if (hasReview) m.status = 'Review';
+              else if (hasInProg) m.status = 'In Progress';
+              else if (hasWaiting) m.status = 'Waiting';
+              else m.status = 'To Do';
+            }
+          }
+        });
+
+        return { byId, metrics, childrenByParent };
+      }
+
+      /* ---- Dependency Cycle Detection (DFS) ---- */
+      function wouldCreateCycle(targetId, candidateDepId) {
+        if (targetId === candidateDepId) return true;
+        const byId = new Map(state.rows.map(r => [r.id, r]));
+        const visited = new Set();
+        const stack = [candidateDepId];
+        while (stack.length) {
+          const curr = stack.pop();
+          if (curr === targetId) return true;
+          if (visited.has(curr)) continue;
+          visited.add(curr);
+          const row = byId.get(curr);
+          if (row && Array.isArray(row.deps)) {
+            row.deps.forEach(d => stack.push(d));
+          }
+        }
+        return false;
+      }
+
+      const STATUS_RANK = { 'Blocked': 0, 'Review': 1, 'In Progress': 2, 'Waiting': 3, 'To Do': 4, 'Done': 5 };
+
+      function compareRowsBySort(a, b, metrics, sortBy) {
+        const ma = metrics.get(a.id);
+        const mb = metrics.get(b.id);
+        if (sortBy === 'activity') {
+          if (mb.latestActivity !== ma.latestActivity) return mb.latestActivity.localeCompare(ma.latestActivity);
+          return ma.num - mb.num;
+        }
+        if (sortBy === 'start') {
+          if (ma.start !== mb.start) return ma.start.localeCompare(mb.start);
+          return ma.num - mb.num;
+        }
+        if (sortBy === 'end') {
+          if (ma.end !== mb.end) return ma.end.localeCompare(mb.end);
+          return ma.num - mb.num;
+        }
+        if (sortBy === 'status') {
+          const ra = STATUS_RANK[ma.status] ?? 9;
+          const rb = STATUS_RANK[mb.status] ?? 9;
+          if (ra !== rb) return ra - rb;
+          return ma.num - mb.num;
+        }
+        return ma.num - mb.num;
+      }
+
+      function matchesFocus(row) {
+        const f = prefs.focusFilter || 'all';
+        if (f === 'all') return true;
+        if (f === 'revenue') return row.track === 'revenue';
+        return row.project === f;
+      }
+
+      /* Smartsheet best practice: sort parents by key AND sort subtasks within each parent */
+      function getVisibleSheetRows(metrics, childrenByParent) {
+        const filter = prefs.sheetFilter || 'all';
+        const sortBy = prefs.sortBy || 'manual';
+        const parents = state.rows.filter(r => {
+          if (r.parentId) return false;
+          if (filter !== 'all' && r.id !== filter) return false;
+          const kids = childrenByParent.get(r.id) || [];
+          return matchesFocus(r) || kids.some(matchesFocus);
+        });
+        const sortedParents = sortBy === 'manual'
+          ? parents
+          : [...parents].sort((a, b) => compareRowsBySort(a, b, metrics, sortBy));
+
+        const out = [];
+        sortedParents.forEach(p => {
+          out.push(p);
+          if (!p.collapsed) {
+            const kids = (childrenByParent.get(p.id) || []).filter(matchesFocus);
+            const sortedKids = sortBy === 'manual'
+              ? kids
+              : [...kids].sort((a, b) => compareRowsBySort(a, b, metrics, sortBy));
+            sortedKids.forEach(k => out.push(k));
+          }
+        });
+        return out;
+      }
+
+      const BUILTIN_COLUMNS = [
+        { key: 'status', label: 'Status', width: 108 },
+        { key: 'start', label: 'Start', width: 112 },
+        { key: 'end', label: 'End', width: 112 },
+        { key: 'dur', label: 'Dur.', width: 54 },
+        { key: 'dep', label: 'Dep.', width: 62 },
+        { key: 'updated', label: 'Activity', width: 92 }
+      ];
+
+      function getOrderedColumns() {
+        const available = [
+          ...BUILTIN_COLUMNS,
+          ...(state.customColumns || []).map(c => ({ key: `col:${c.id}`, label: c.label, width: 104, custom: c }))
+        ];
+        const byKey = new Map(available.map(c => [c.key, c]));
+        const saved = Array.isArray(prefs.columnOrder) ? prefs.columnOrder : [];
+        const ordered = [];
+        const seen = new Set();
+        saved.forEach(k => {
+          if (byKey.has(k) && !seen.has(k)) {
+            ordered.push(byKey.get(k));
+            seen.add(k);
+          }
+        });
+        available.forEach(c => {
+          if (!seen.has(c.key)) {
+            ordered.push(c);
+            seen.add(c.key);
+          }
+        });
+        return ordered;
+      }
+
+      function moveColumnKey(fromKey, toKey) {
+        if (!fromKey || !toKey || fromKey === toKey) return;
+        const keys = getOrderedColumns().map(c => c.key);
+        const fromIdx = keys.indexOf(fromKey);
+        const toIdx = keys.indexOf(toKey);
+        if (fromIdx < 0 || toIdx < 0) return;
+        const [moved] = keys.splice(fromIdx, 1);
+        keys.splice(toIdx, 0, moved);
+        prefs.columnOrder = keys;
+        savePrefs();
+        renderSheetAndGantt();
+      }
+
+      function nudgeColumnKey(key, delta) {
+        const keys = getOrderedColumns().map(c => c.key);
+        const idx = keys.indexOf(key);
+        const next = idx + delta;
+        if (idx < 0 || next < 0 || next >= keys.length) return;
+        const [moved] = keys.splice(idx, 1);
+        keys.splice(next, 0, moved);
+        prefs.columnOrder = keys;
+        savePrefs();
+        renderSheetAndGantt();
+      }
+
+      function statusClass(status) {
+        if (status === 'Blocked') return 'is-blocked';
+        if (status === 'Review' || status === 'Waiting') return 'is-review';
+        return '';
+      }
+
+      /* ---- Apply Theme, Nav Style, Active View ---- */
+      const VIEW_TITLES = {
+        sheet: 'Sheet & Gantt',
+        overview: 'Overview',
+        kanban: 'Kanban',
+        ideas: 'Idea Inbox',
+        settings: 'Settings'
+      };
+
+      function applyPreferences() {
+        document.documentElement.setAttribute('data-theme', prefs.theme);
+        document.body.setAttribute('data-nav-style', prefs.navStyle);
+
+        const isDock = prefs.navStyle === 'apple-dock';
+        document.getElementById('edge-trigger').classList.toggle('is-hidden', isDock);
+        document.getElementById('vertical-drawer').classList.toggle('is-hidden', isDock);
+        document.getElementById('apple-dock-wrap').classList.toggle('is-hidden', !isDock);
+
+        document.getElementById('quick-theme-label').textContent = prefs.theme === 'light' ? 'Switch to Dark' : 'Switch to Light';
+
+        document.querySelectorAll('[data-nav-opt]').forEach(b => b.classList.toggle('is-active', b.dataset.navOpt === prefs.navStyle));
+        document.querySelectorAll('[data-theme-opt]').forEach(b => b.classList.toggle('is-active', b.dataset.themeOpt === prefs.theme));
+        document.querySelectorAll('[data-zoom-opt]').forEach(b => b.classList.toggle('is-active', b.dataset.zoomOpt === prefs.zoom));
+        document.getElementById('zoom-days').classList.toggle('is-active', prefs.zoom === 'days');
+        document.getElementById('zoom-weeks').classList.toggle('is-active', prefs.zoom === 'weeks');
+        const sortSel = document.getElementById('sheet-sort');
+        if (sortSel) sortSel.value = prefs.sortBy || 'manual';
+
+        Object.keys(VIEW_TITLES).forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('is-hidden', prefs.view !== v);
+        });
+        document.getElementById('current-view-title').textContent = VIEW_TITLES[prefs.view] || 'Global PM';
+
+        document.querySelectorAll('[data-view]').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.view === prefs.view);
+        });
+        const fp = document.getElementById('focus-projects');
+        const projs = [...new Set(state.rows.map(r => (r.project || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        if (fp.dataset.key !== projs.join('\u0001')) {
+          fp.replaceChildren(...projs.map(p => {
+            const b = document.createElement('button');
+            b.className = 'focus-pill'; b.type = 'button'; b.dataset.focus = p; b.textContent = p;
+            return b;
+          }));
+          fp.dataset.key = projs.join('\u0001');
+        }
+        document.querySelectorAll('[data-focus]').forEach(b => {
+          b.classList.toggle('is-active', b.dataset.focus === (prefs.focusFilter || 'all'));
+        });
+        document.getElementById('focus-bar').classList.toggle('is-hidden', prefs.view === 'settings');
+      }
+
+      function syncScrim() {
+        const anyOpen = drawerOpen || dockMenuOpen || Boolean(activePopover);
+        document.getElementById('modal-scrim').classList.toggle('is-open', anyOpen);
+      }
+
+      function setDrawer(open) {
+        drawerOpen = open;
+        document.getElementById('vertical-drawer').classList.toggle('is-open', open);
+        syncScrim();
+      }
+
+      function setDockMenu(open) {
+        dockMenuOpen = open;
+        document.getElementById('dock-drawer').classList.toggle('is-hidden', !open);
+        document.getElementById('dock-chev').style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+        syncScrim();
+      }
+
+      function closeAllOverlays() {
+        drawerOpen = false;
+        dockMenuOpen = false;
+        activePopover = null;
+        document.getElementById('vertical-drawer').classList.remove('is-open');
+        document.getElementById('side-popover').classList.add('is-hidden');
+        document.getElementById('dock-drawer').classList.add('is-hidden');
+        document.getElementById('dock-chev').style.transform = 'rotate(0deg)';
+        document.getElementById('lightbox').classList.add('is-hidden');
+        syncScrim();
+      }
+
+      /* ---- KPI Strip & Dynamic Project Dropdowns ---- */
+      function renderGlobalChrome() {
+        const parents = state.rows.filter(r => !r.parentId);
+        const tasks = state.rows.filter(r => r.parentId);
+        const openTasks = tasks.filter(t => t.status !== 'Done');
+        const attentionTasks = tasks.filter(t => t.status === 'Blocked' || t.status === 'Review');
+
+        document.getElementById('kpi-projects').textContent = String(parents.length);
+        document.getElementById('kpi-open').textContent = String(openTasks.length);
+        document.getElementById('kpi-attention').textContent = String(attentionTasks.length);
+        document.getElementById('kpi-ideas').textContent = String(state.ideas.length);
+
+        const populateSelect = (el, includeAll, currentVal) => {
+          el.innerHTML = '';
+          if (includeAll) {
+            const opt = document.createElement('option');
+            opt.value = 'all';
+            opt.textContent = 'All projects';
+            el.appendChild(opt);
+          }
+          parents.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.title;
+            el.appendChild(opt);
+          });
+          if (currentVal && [...el.options].some(o => o.value === currentVal)) el.value = currentVal;
+        };
+
+        const parentIds = new Set(parents.map(p => p.id));
+        let prefsChanged = false;
+        if (prefs.sheetFilter !== 'all' && !parentIds.has(prefs.sheetFilter)) {
+          prefs.sheetFilter = 'all';
+          prefsChanged = true;
+        }
+        if (prefs.kanbanFilter !== 'all' && !parentIds.has(prefs.kanbanFilter)) {
+          prefs.kanbanFilter = 'all';
+          prefsChanged = true;
+        }
+        if (prefsChanged) savePrefs();
+
+        populateSelect(document.getElementById('sheet-project-filter'), true, prefs.sheetFilter);
+        populateSelect(document.getElementById('kanban-project-filter'), true, prefs.kanbanFilter);
+        populateSelect(document.getElementById('sheet-add-parent'), false, document.getElementById('sheet-add-parent').value);
+        populateSelect(document.getElementById('overview-add-parent'), false, document.getElementById('overview-add-parent').value);
+        populateSelect(document.getElementById('kanban-add-parent'), false, document.getElementById('kanban-add-parent').value);
+
+        // Dynamic Idea Inbox project selector
+        const ideaSel = document.getElementById('idea-project');
+        const prevIdea = ideaSel.value;
+        const projNames = [...new Set(['Quick Capture', ...parents.map(p => p.project), 'Cross-Project'])];
+        ideaSel.innerHTML = '';
+        projNames.forEach(name => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          ideaSel.appendChild(opt);
+        });
+        if (prevIdea && projNames.includes(prevIdea)) ideaSel.value = prevIdea;
+      }
+
+      /* ---- VIEW 1: SHEET + GANTT RENDERING ---- */
+      function renderSheetAndGantt() {
+        const { metrics, childrenByParent } = computeRowMetrics();
+        const visibleRows = getVisibleSheetRows(metrics, childrenByParent);
+        const orderedCols = getOrderedColumns();
+
+        const thead = document.getElementById('sheet-thead');
+        thead.innerHTML = '';
+        const htr = document.createElement('tr');
+
+        const thNum = document.createElement('th');
+        thNum.style.width = '36px';
+        thNum.style.textAlign = 'center';
+        thNum.textContent = '#';
+        htr.appendChild(thNum);
+
+        const thTask = document.createElement('th');
+        thTask.style.width = '270px';
+        thTask.textContent = 'Task / Project';
+        htr.appendChild(thTask);
+
+        let draggedColKey = null;
+        orderedCols.forEach(col => {
+          const th = document.createElement('th');
+          th.style.width = `${col.width}px`;
+          th.className = 'is-draggable';
+          th.draggable = true;
+          th.title = `Drag to move "${col.label}" column`;
+          th.textContent = col.label;
+          th.addEventListener('dragstart', (e) => {
+            draggedColKey = col.key;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', col.key);
+          });
+          th.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (draggedColKey && draggedColKey !== col.key) th.classList.add('is-col-over');
+          });
+          th.addEventListener('dragleave', () => th.classList.remove('is-col-over'));
+          th.addEventListener('drop', (e) => {
+            e.preventDefault();
+            th.classList.remove('is-col-over');
+            const fromKey = draggedColKey || e.dataTransfer.getData('text/plain');
+            draggedColKey = null;
+            if (fromKey && fromKey !== col.key) {
+              moveColumnKey(fromKey, col.key);
+              showToast(`Moved "${col.label}" column order.`);
+            }
+          });
+          th.addEventListener('dragend', () => {
+            draggedColKey = null;
+            thead.querySelectorAll('.is-col-over').forEach(el => el.classList.remove('is-col-over'));
+          });
+          htr.appendChild(th);
+        });
+
+        const thInfo = document.createElement('th');
+        thInfo.style.width = '116px';
+        thInfo.style.textAlign = 'center';
+        thInfo.textContent = 'Info';
+        htr.appendChild(thInfo);
+        thead.appendChild(htr);
+
+        const tbody = document.getElementById('sheet-tbody');
+        tbody.innerHTML = '';
+
+        visibleRows.forEach(r => {
+          const isParent = !r.parentId;
+          const m = metrics.get(r.id);
+          const tr = document.createElement('tr');
+          if (isParent) tr.className = 'is-parent';
+          tr.dataset.rowId = r.id;
+
+          const startDate = m.start;
+          const endDate = m.end;
+          const statusVal = m.status;
+          const dur = durationDays(startDate, endDate);
+          const depNums = (r.deps || []).map(id => metrics.get(id)).filter(Boolean).map(x => x.num).join(', ');
+          const cCount = (r.comments || []).length;
+          const iCount = (r.images || []).length;
+
+          // Pinned Left: # cell (click to open full Row Details overlay)
+          const tdNum = document.createElement('td');
+          tdNum.className = 'cell-num';
+          tdNum.textContent = String(m.num);
+          tdNum.title = 'Click to open full task details';
+          tdNum.addEventListener('click', () => openPopover({ type: 'row-details', rowId: r.id }));
+          tr.appendChild(tdNum);
+
+          // Pinned Left: Title cell
+          const tdTitle = document.createElement('td');
+          const wrap = document.createElement('div');
+          wrap.className = 'cell-title-wrap' + (isParent ? '' : ' is-child');
+
+          if (isParent) {
+            const chev = document.createElement('button');
+            chev.type = 'button';
+            chev.className = 'chevron-btn';
+            chev.title = r.collapsed ? 'Expand subtasks' : 'Roll up subtasks';
+            chev.innerHTML = r.collapsed
+              ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 2.5l3.5 3.5-3.5 3.5"/></svg>'
+              : '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 4.5l3.5 3.5 3.5-3.5"/></svg>';
+            chev.addEventListener('click', () => {
+              r.collapsed = !r.collapsed;
+              saveData();
+              renderAll();
+            });
+            wrap.appendChild(chev);
+          }
+
+          const titleInput = document.createElement('input');
+          titleInput.type = 'text';
+          titleInput.className = 'cell-input';
+          titleInput.value = r.title;
+          titleInput.addEventListener('change', () => {
+            const val = titleInput.value.trim();
+            if (val) {
+              r.title = val;
+              touchRow(r);
+              saveData();
+              renderAll();
+            }
+          });
+          wrap.appendChild(titleInput);
+
+          if (isParent && m.total > 0) {
+            const badge = document.createElement('span');
+            badge.className = 'tabular';
+            badge.style.color = 'var(--ink-muted)';
+            badge.style.flexShrink = '0';
+            badge.textContent = `${m.done}/${m.total}`;
+            wrap.appendChild(badge);
+          }
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'open-row-btn';
+          openBtn.title = 'Open full task details pane';
+          openBtn.setAttribute('aria-label', 'Open full task details');
+          openBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+          openBtn.addEventListener('click', () => openPopover({ type: 'row-details', rowId: r.id }));
+          wrap.appendChild(openBtn);
+
+          tdTitle.appendChild(wrap);
+          tr.appendChild(tdTitle);
+
+          // Reorderable Middle Columns
+          orderedCols.forEach(col => {
+            const td = document.createElement('td');
+            if (col.key === 'status') {
+              if (isParent) {
+                const pill = document.createElement('span');
+                pill.className = `status-pill ${statusClass(statusVal)}`;
+                pill.textContent = statusVal;
+                td.appendChild(pill);
+              } else {
+                const sel = document.createElement('select');
+                sel.className = `cell-select ${statusClass(statusVal)}`;
+                STATUSES.forEach(st => {
+                  const o = document.createElement('option');
+                  o.value = st;
+                  o.textContent = st;
+                  if (st === statusVal) o.selected = true;
+                  sel.appendChild(o);
+                });
+                sel.addEventListener('change', () => {
+                  r.status = sel.value;
+                  touchRow(r);
+                  saveData();
+                  renderAll();
+                });
+                td.appendChild(sel);
+              }
+            } else if (col.key === 'start') {
+              td.appendChild(makeDateCell(r, 'start', startDate, isParent));
+            } else if (col.key === 'end') {
+              td.appendChild(makeDateCell(r, 'end', endDate, isParent));
+            } else if (col.key === 'dur') {
+              if (isParent) {
+                td.className = 'tabular';
+                td.style.color = 'var(--ink-secondary)';
+                td.style.fontWeight = '700';
+                td.textContent = `${dur}d`;
+              } else {
+                const durInput = document.createElement('input');
+                durInput.type = 'text';
+                durInput.className = 'cell-input tabular';
+                durInput.value = `${dur}d`;
+                durInput.addEventListener('change', () => {
+                  const n = parseInt(durInput.value.replace(/[^\d]/g, ''), 10);
+                  if (n >= 1 && n <= 365) {
+                    r.end = addDays(r.start, n - 1);
+                    touchRow(r);
+                    saveData();
+                    renderAll();
+                  } else {
+                    durInput.value = `${dur}d`;
+                  }
+                });
+                td.appendChild(durInput);
+              }
+            } else if (col.key === 'dep') {
+              if (isParent) {
+                td.style.color = 'var(--ink-muted)';
+                td.textContent = '—';
+              } else {
+                const depInput = document.createElement('input');
+                depInput.type = 'text';
+                depInput.className = 'cell-input tabular';
+                depInput.placeholder = '—';
+                depInput.value = depNums;
+                depInput.title = 'Predecessor row numbers (e.g. 2 or 2, 5)';
+                depInput.addEventListener('change', () => {
+                  const nums = depInput.value.split(/[,\s]+/).map(s => parseInt(s, 10)).filter(n => !isNaN(n));
+                  const ids = [];
+                  let rejectedCycle = false;
+                  nums.forEach(num => {
+                    const target = state.rows[num - 1];
+                    if (target && target.id !== r.id && target.parentId) {
+                      if (wouldCreateCycle(r.id, target.id)) rejectedCycle = true;
+                      else ids.push(target.id);
+                    }
+                  });
+                  r.deps = [...new Set(ids)];
+                  touchRow(r);
+                  saveData();
+                  renderAll();
+                  if (rejectedCycle) showToast('Circular dependency blocked.');
+                });
+                td.appendChild(depInput);
+              }
+            } else if (col.key === 'updated') {
+              td.className = 'tabular';
+              td.style.color = 'var(--ink-muted)';
+              td.textContent = fmtMonthDay(m.latestActivity);
+              td.title = `Latest activity: ${m.latestActivity}`;
+            } else if (col.custom) {
+              const cdef = col.custom;
+              if (cdef.type === 'date') {
+                const val = (r.custom && r.custom[cdef.id]) || '';
+                td.appendChild(makeCustomDateCell(r, cdef.id, val));
+              } else {
+                const inp = document.createElement('input');
+                inp.type = cdef.type === 'number' ? 'number' : 'text';
+                inp.className = 'cell-input';
+                inp.value = (r.custom && r.custom[cdef.id]) || '';
+                inp.addEventListener('change', () => {
+                  if (!r.custom) r.custom = {};
+                  r.custom[cdef.id] = inp.value;
+                  touchRow(r);
+                  saveData();
+                });
+                td.appendChild(inp);
+              }
+            }
+            tr.appendChild(td);
+          });
+
+          // Pinned Right: Info cell (Comments, Images, Delete)
+          const tdInfo = document.createElement('td');
+          const act = document.createElement('div');
+          act.className = 'cell-actions';
+
+          const cBtn = document.createElement('button');
+          cBtn.type = 'button';
+          cBtn.className = 'meta-icon-btn' + (cCount ? ' has-items' : '');
+          cBtn.title = 'Row comments';
+          cBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${cCount ? `<span>${cCount}</span>` : ''}`;
+          cBtn.addEventListener('click', () => openPopover({ type: 'comments', rowId: r.id }));
+          act.appendChild(cBtn);
+
+          const iBtn = document.createElement('button');
+          iBtn.type = 'button';
+          iBtn.className = 'meta-icon-btn' + (iCount ? ' has-items' : '');
+          iBtn.title = 'Row images';
+          iBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>${iCount ? `<span>${iCount}</span>` : ''}`;
+          iBtn.addEventListener('click', () => openPopover({ type: 'images', rowId: r.id }));
+          act.appendChild(iBtn);
+
+          const dBtn = document.createElement('button');
+          dBtn.type = 'button';
+          dBtn.className = 'meta-icon-btn';
+          dBtn.title = isParent ? 'Delete project & subtasks' : 'Delete row';
+          dBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+          dBtn.addEventListener('click', () => deleteRow(r.id));
+          act.appendChild(dBtn);
+
+          tdInfo.appendChild(act);
+          tr.appendChild(tdInfo);
+
+          tbody.appendChild(tr);
+        });
+
+        renderGantt(visibleRows, metrics);
+      }
+
+      function makeDateCell(row, field, displayDate, readOnly) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'date-btn';
+        btn.textContent = fmtMonthDay(displayDate);
+        btn.title = displayDate;
+        if (!readOnly) {
+          btn.addEventListener('click', () => {
+            const inp = document.createElement('input');
+            inp.type = 'date';
+            inp.className = 'cell-input tabular';
+            inp.value = row[field];
+            let finished = false;
+            const commit = (cancel) => {
+              if (finished) return;
+              finished = true;
+              if (!cancel && inp.value) {
+                row[field] = safeISODate(inp.value, row[field]);
+                if (row.end < row.start) {
+                  if (field === 'start') row.end = row.start;
+                  else row.start = row.end;
+                }
+                touchRow(row);
+                saveData();
+              }
+              renderAll();
+            };
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Escape') commit(true);
+              if (e.key === 'Enter') commit(false);
+            });
+            inp.addEventListener('change', () => commit(false));
+            inp.addEventListener('blur', () => commit(false));
+            btn.replaceWith(inp);
+            inp.focus();
+          });
+        }
+        return btn;
+      }
+
+      function makeCustomDateCell(row, colId, val) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'date-btn';
+        btn.textContent = val ? fmtMonthDay(val) : '—';
+        btn.addEventListener('click', () => {
+          const inp = document.createElement('input');
+          inp.type = 'date';
+          inp.className = 'cell-input tabular';
+          inp.value = val;
+          let finished = false;
+          const commit = (cancel) => {
+            if (finished) return;
+            finished = true;
+            if (!cancel) {
+              if (!row.custom) row.custom = {};
+              row.custom[colId] = inp.value;
+              saveData();
+            }
+            renderAll();
+          };
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') commit(true); });
+          inp.addEventListener('change', () => commit(false));
+          inp.addEventListener('blur', () => commit(false));
+          btn.replaceWith(inp);
+          inp.focus();
+        });
+        return btn;
+      }
+
+      function deleteRow(rowId) {
+        const target = state.rows.find(r => r.id === rowId);
+        if (!target) return;
+        lastDeletedSnapshot = JSON.stringify(state);
+        const removedIds = new Set([rowId]);
+        if (!target.parentId) {
+          state.rows.forEach(r => { if (r.parentId === rowId) removedIds.add(r.id); });
+        }
+        state.rows = state.rows.filter(r => !removedIds.has(r.id));
+        state.rows.forEach(r => {
+          if (Array.isArray(r.deps)) r.deps = r.deps.filter(d => !removedIds.has(d));
+        });
+        saveData();
+        renderAll();
+        showToast(`Deleted "${target.title.slice(0, 32)}".`, 'Undo', () => {
+          if (lastDeletedSnapshot) {
+            const restored = sanitizeState(JSON.parse(lastDeletedSnapshot));
+            if (restored) {
+              state = restored;
+              saveData();
+              renderAll();
+            }
+          }
+        });
+      }
+
+      function renderGantt(visibleRows, metrics) {
+        const ganttInner = document.getElementById('gantt-inner');
+        const pxPerDay = prefs.zoom === 'weeks' ? 18 : 44;
+        const today = todayISO();
+
+        let minDate = today;
+        let maxDate = addDays(today, 22);
+        state.rows.forEach(r => {
+          const m = metrics.get(r.id);
+          if (m.start < minDate) minDate = m.start;
+          if (m.end > maxDate) maxDate = m.end;
+        });
+
+        let rangeStart = addDays(minDate, -2);
+        if (prefs.zoom === 'weeks') {
+          // Align rangeStart strictly to Monday
+          const dow = parseDate(rangeStart).getUTCDay();
+          const backToMon = (dow + 6) % 7;
+          rangeStart = addDays(rangeStart, -backToMon);
+        }
+        const rangeEnd = addDays(maxDate, 8);
+        const totalDays = Math.min(365, Math.max(28, diffDays(rangeStart, rangeEnd) + 1));
+        const totalW = totalDays * pxPerDay;
+
+        const days = [];
+        const months = [];
+        for (let i = 0; i < totalDays; i++) {
+          const iso = addDays(rangeStart, i);
+          const dt = parseDate(iso);
+          const dow = dt.getUTCDay();
+          const mKey = `${dt.getUTCFullYear()}-${dt.getUTCMonth()}`;
+          days.push({ iso, dt, dow, isWeekend: dow === 0 || dow === 6, isToday: iso === today });
+          if (!months.length || months[months.length - 1].key !== mKey) {
+            months.push({ key: mKey, label: `${MONTHS_LONG[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`, count: 1 });
+          } else {
+            months[months.length - 1].count++;
+          }
+        }
+
+        ganttInner.style.width = `${totalW}px`;
+        ganttInner.innerHTML = '';
+
+        // Two-Tier Sticky Calendar Header (Month + Year over Days or Monday-aligned Weeks)
+        const header = document.createElement('div');
+        header.className = 'gantt-header';
+
+        const mRow = document.createElement('div');
+        mRow.className = 'gantt-months';
+        months.forEach(m => {
+          const cell = document.createElement('div');
+          cell.className = 'gantt-month-cell';
+          cell.style.width = `${m.count * pxPerDay}px`;
+          cell.textContent = m.label;
+          mRow.appendChild(cell);
+        });
+        header.appendChild(mRow);
+
+        const dRow = document.createElement('div');
+        dRow.className = 'gantt-days';
+        if (prefs.zoom === 'weeks') {
+          for (let i = 0; i < days.length; i += 7) {
+            const slice = days.slice(i, i + 7);
+            const hasToday = slice.some(d => d.isToday);
+            const cell = document.createElement('div');
+            cell.className = 'gantt-day-cell' + (hasToday ? ' is-today' : '');
+            cell.style.width = `${slice.length * pxPerDay}px`;
+            cell.textContent = fmtMonthDay(slice[0].iso);
+            dRow.appendChild(cell);
+          }
+        } else {
+          days.forEach(d => {
+            const cell = document.createElement('div');
+            cell.className = 'gantt-day-cell' + (d.isWeekend ? ' is-weekend' : '') + (d.isToday ? ' is-today' : '');
+            cell.style.width = `${pxPerDay}px`;
+            cell.textContent = `${DAY_LETTERS[d.dow]} ${d.dt.getUTCDate()}`;
+            dRow.appendChild(cell);
+          });
+        }
+        header.appendChild(dRow);
+        ganttInner.appendChild(header);
+
+        const rowsBox = document.createElement('div');
+        rowsBox.className = 'gantt-rows';
+        const rowH = 38;
+        rowsBox.style.height = `${visibleRows.length * rowH}px`;
+
+        const todayOffset = diffDays(rangeStart, today);
+        if (todayOffset >= 0 && todayOffset < totalDays) {
+          const tLine = document.createElement('div');
+          tLine.className = 'today-line';
+          tLine.style.left = `${todayOffset * pxPerDay + Math.floor(pxPerDay / 2)}px`;
+          rowsBox.appendChild(tLine);
+        }
+
+        const barCoords = new Map();
+
+        visibleRows.forEach((r, idx) => {
+          const isParent = !r.parentId;
+          const m = metrics.get(r.id);
+          const rowEl = document.createElement('div');
+          rowEl.className = 'gantt-row' + (isParent ? ' is-parent' : '');
+
+          if (prefs.zoom === 'weeks') {
+            for (let i = 0; i < days.length; i += 7) {
+              const span = Math.min(7, days.length - i);
+              const bg = document.createElement('div');
+              bg.className = 'gantt-bg-cell';
+              bg.style.width = `${span * pxPerDay}px`;
+              rowEl.appendChild(bg);
+            }
+          } else {
+            days.forEach(d => {
+              const bg = document.createElement('div');
+              bg.className = 'gantt-bg-cell' + (d.isWeekend ? ' is-weekend' : '');
+              bg.style.width = `${pxPerDay}px`;
+              rowEl.appendChild(bg);
+            });
+          }
+
+          const leftPx = diffDays(rangeStart, m.start) * pxPerDay;
+          const widthPx = Math.max(pxPerDay, durationDays(m.start, m.end) * pxPerDay);
+          const midY = idx * rowH + rowH / 2;
+          barCoords.set(r.id, { x1: leftPx, x2: leftPx + widthPx, y: midY, start: m.start, end: m.end });
+
+          if (isParent) {
+            const pBar = document.createElement('div');
+            pBar.className = 'gantt-parent-bar';
+            pBar.style.left = `${leftPx}px`;
+            pBar.style.width = `${widthPx}px`;
+            rowEl.appendChild(pBar);
+          } else {
+            const bar = document.createElement('div');
+            let cls = 'gantt-bar';
+            if (r.status === 'Blocked') cls += ' is-blocked';
+            else if (r.status === 'Review' || r.status === 'Waiting') cls += ' is-review';
+            else if (r.status === 'Done') cls += ' is-done';
+            bar.className = cls;
+            bar.style.left = `${leftPx}px`;
+            bar.style.width = `${widthPx}px`;
+            bar.title = `${r.title} (${fmtMonthDay(r.start)} – ${fmtMonthDay(r.end)}, ${durationDays(r.start, r.end)}d)`;
+
+            if (widthPx > 88) {
+              const label = document.createElement('span');
+              label.textContent = r.title;
+              label.style.pointerEvents = 'none';
+              bar.appendChild(label);
+            }
+
+            const hLeft = document.createElement('div');
+            hLeft.className = 'bar-handle left';
+            const hRight = document.createElement('div');
+            hRight.className = 'bar-handle right';
+            bar.appendChild(hLeft);
+            bar.appendChild(hRight);
+
+            attachBarDrag(bar, hLeft, hRight, r, pxPerDay);
+            rowEl.appendChild(bar);
+          }
+
+          rowsBox.appendChild(rowEl);
+        });
+
+        // SVG Finish-to-Start Dependency Connectors (highlights violations in signal coral)
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('class', 'gantt-svg');
+        svg.setAttribute('width', String(totalW));
+        svg.setAttribute('height', String(visibleRows.length * rowH));
+
+        const defs = document.createElementNS(svgNS, 'defs');
+        const addMarker = (id, fill) => {
+          const mk = document.createElementNS(svgNS, 'marker');
+          mk.setAttribute('id', id);
+          mk.setAttribute('viewBox', '0 0 8 8');
+          mk.setAttribute('refX', '7');
+          mk.setAttribute('refY', '4');
+          mk.setAttribute('markerWidth', '6');
+          mk.setAttribute('markerHeight', '6');
+          mk.setAttribute('orient', 'auto');
+          const p = document.createElementNS(svgNS, 'path');
+          p.setAttribute('d', 'M 0 1 L 7 4 L 0 7 z');
+          p.setAttribute('fill', fill);
+          mk.appendChild(p);
+          defs.appendChild(mk);
+        };
+        addMarker('dep-arrow-normal', 'var(--dep-line)');
+        addMarker('dep-arrow-conflict', 'var(--signal-coral)');
+        svg.appendChild(defs);
+
+        visibleRows.forEach(r => {
+          const to = barCoords.get(r.id);
+          if (!to || !r.deps || !r.deps.length) return;
+          r.deps.forEach(depId => {
+            const from = barCoords.get(depId);
+            if (!from) return;
+            const isConflict = to.start < from.end;
+            const path = document.createElementNS(svgNS, 'path');
+            const stub = 10;
+            let d;
+            if (to.x1 >= from.x2 + stub) {
+              const midX = from.x2 + stub;
+              d = `M ${from.x2} ${from.y} H ${midX} V ${to.y} H ${to.x1 - 2}`;
+            } else {
+              const turnY = from.y < to.y ? to.y - rowH / 2 : to.y + rowH / 2;
+              d = `M ${from.x2} ${from.y} H ${from.x2 + stub} V ${turnY} H ${to.x1 - stub} V ${to.y} H ${to.x1 - 2}`;
+            }
+            path.setAttribute('d', d);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', isConflict ? 'var(--signal-coral)' : 'var(--dep-line)');
+            path.setAttribute('stroke-width', isConflict ? '1.8' : '1.4');
+            path.setAttribute('marker-end', isConflict ? 'url(#dep-arrow-conflict)' : 'url(#dep-arrow-normal)');
+            svg.appendChild(path);
+          });
+        });
+
+        rowsBox.appendChild(svg);
+        ganttInner.appendChild(rowsBox);
+      }
+
+      /* Smooth Drag with Delta-Day Caching (No pixel-by-pixel DOM thrash) */
+      function attachBarDrag(bar, hLeft, hRight, row, pxPerDay) {
+        const startDrag = (e, mode) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const startX = e.clientX;
+          const origStart = row.start;
+          const origEnd = row.end;
+          let lastDelta = 0;
+
+          const onMove = (ev) => {
+            const delta = Math.round((ev.clientX - startX) / pxPerDay);
+            if (delta === lastDelta) return;
+            lastDelta = delta;
+            if (mode === 'move') {
+              row.start = addDays(origStart, delta);
+              row.end = addDays(origEnd, delta);
+            } else if (mode === 'left') {
+              const cand = addDays(origStart, delta);
+              row.start = cand <= origEnd ? cand : origEnd;
+            } else if (mode === 'right') {
+              const cand = addDays(origEnd, delta);
+              row.end = cand >= origStart ? cand : origStart;
+            }
+            renderSheetAndGantt();
+          };
+
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+            if (lastDelta !== 0) {
+              touchRow(row);
+              saveData();
+              renderAll();
+            }
+          };
+
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        };
+
+        bar.addEventListener('pointerdown', (e) => startDrag(e, 'move'));
+        hLeft.addEventListener('pointerdown', (e) => startDrag(e, 'left'));
+        hRight.addEventListener('pointerdown', (e) => startDrag(e, 'right'));
+      }
+
+      /* ---- VIEW 2: OVERVIEW ---- */
+      function renderOverview() {
+        const { byId, metrics } = computeRowMetrics();
+        const taskBox = document.getElementById('overview-task-list');
+        taskBox.innerHTML = '';
+
+        state.rows.filter(r => r.parentId && matchesFocus(r)).forEach(t => {
+          const parent = byId.get(t.parentId);
+          const isDone = t.status === 'Done';
+          const row = document.createElement('div');
+          row.className = 'task-row' + (isDone ? ' is-done' : '');
+
+          const left = document.createElement('label');
+          left.className = 'task-row-left';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isDone;
+          cb.addEventListener('change', () => {
+            t.status = cb.checked ? 'Done' : 'To Do';
+            saveData();
+            renderAll();
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'task-text';
+          const projStrong = document.createElement('span');
+          projStrong.className = 'task-proj-label';
+          projStrong.textContent = (parent ? parent.project : t.project) + ':';
+          textSpan.appendChild(projStrong);
+          textSpan.appendChild(document.createTextNode(t.title));
+
+          left.appendChild(cb);
+          left.appendChild(textSpan);
+
+          const meta = document.createElement('span');
+          meta.className = 'task-date-meta';
+          meta.textContent = `${fmtMonthDay(t.start)} – ${fmtMonthDay(t.end)}`;
+
+          row.appendChild(left);
+          row.appendChild(meta);
+          taskBox.appendChild(row);
+        });
+
+        const projGrid = document.getElementById('overview-projects');
+        projGrid.innerHTML = '';
+        const isWebHosted = location.protocol !== 'file:';
+
+        state.rows.filter(r => !r.parentId).forEach(p => {
+          const m = metrics.get(p.id);
+          const card = document.createElement('article');
+          card.className = 'card proj-card';
+
+          const head = document.createElement('div');
+          head.className = 'proj-card-head';
+          const h3 = document.createElement('h3');
+          h3.className = 'proj-card-title';
+          h3.textContent = p.title;
+          const pill = document.createElement('span');
+          pill.className = `status-pill ${statusClass(m.status)}`;
+          pill.textContent = m.status;
+          head.appendChild(h3);
+          head.appendChild(pill);
+          card.appendChild(head);
+
+          const meta = document.createElement('div');
+          meta.className = 'proj-meta';
+          meta.textContent = `${fmtMonthDay(m.start)} – ${fmtMonthDay(m.end)} (${durationDays(m.start, m.end)}d) · ${m.done}/${m.total} done`;
+          card.appendChild(meta);
+
+          if (p.links && p.links.length) {
+            const links = document.createElement('div');
+            links.className = 'proj-links';
+            p.links.forEach(l => {
+              const href = safeHref(l.href);
+              const a = document.createElement('a');
+              a.className = 'link-chip';
+              a.href = href;
+              a.textContent = l.label;
+              if (/^https?:/i.test(href)) {
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+              } else if (isWebHosted) {
+                a.title = 'Desktop-only link (opens on your Mac)';
+              }
+              links.appendChild(a);
+            });
+            card.appendChild(links);
+          }
+
+          projGrid.appendChild(card);
+        });
+      }
+
+      /* ---- VIEW 3: KANBAN (5 Clean Columns + Touch Status Selector) ---- */
+      function renderKanban() {
+        const board = document.getElementById('kanban-board');
+        board.innerHTML = '';
+        const filter = prefs.kanbanFilter || 'all';
+        const columns = [
+          { key: 'To Do', label: 'To Do', match: s => s === 'To Do' },
+          { key: 'In Progress', label: 'In Progress', match: s => s === 'In Progress' },
+          { key: 'Review', label: 'Review / Waiting', match: s => s === 'Review' || s === 'Waiting' },
+          { key: 'Blocked', label: 'Blocked', match: s => s === 'Blocked' },
+          { key: 'Done', label: 'Done', match: s => s === 'Done' }
+        ];
+
+        const tasks = state.rows.filter(r => r.parentId && matchesFocus(r) && (filter === 'all' || r.parentId === filter));
+
+        columns.forEach(col => {
+          const items = tasks.filter(t => col.match(t.status));
+          const colEl = document.createElement('div');
+          colEl.className = 'kanban-col';
+
+          colEl.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            colEl.classList.add('is-dragover');
+          });
+          colEl.addEventListener('dragleave', () => colEl.classList.remove('is-dragover'));
+          colEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            colEl.classList.remove('is-dragover');
+            const id = e.dataTransfer.getData('text/plain');
+            const task = state.rows.find(x => x.id === id);
+            if (task && !col.match(task.status)) {
+              task.status = col.key;
+              saveData();
+              renderAll();
+            }
+          });
+
+          const head = document.createElement('div');
+          head.className = 'kanban-col-head';
+          const title = document.createElement('span');
+          title.className = 'kanban-col-title';
+          title.textContent = col.label;
+          const cnt = document.createElement('span');
+          cnt.className = 'kanban-count';
+          cnt.textContent = String(items.length);
+          head.appendChild(title);
+          head.appendChild(cnt);
+          colEl.appendChild(head);
+
+          const cards = document.createElement('div');
+          cards.className = 'kanban-cards';
+
+          items.forEach(t => {
+            const card = document.createElement('div');
+            card.className = 'k-card';
+            card.draggable = true;
+            card.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', t.id));
+
+            const proj = document.createElement('div');
+            proj.className = 'k-card-proj';
+            proj.textContent = t.project;
+
+            const ttl = document.createElement('div');
+            ttl.className = 'k-card-title';
+            ttl.textContent = t.title;
+
+            const foot = document.createElement('div');
+            foot.className = 'k-card-foot';
+            const dt = document.createElement('span');
+            dt.textContent = `${fmtMonthDay(t.start)} – ${fmtMonthDay(t.end)}`;
+
+            // Touch-friendly status selector (works on iPhone/iPad without drag)
+            const sel = document.createElement('select');
+            sel.className = `k-status-sel ${statusClass(t.status)}`;
+            sel.setAttribute('aria-label', 'Move card status');
+            STATUSES.forEach(st => {
+              const o = document.createElement('option');
+              o.value = st;
+              o.textContent = st;
+              if (st === t.status) o.selected = true;
+              sel.appendChild(o);
+            });
+            sel.addEventListener('change', () => {
+              t.status = sel.value;
+              saveData();
+              renderAll();
+            });
+
+            foot.appendChild(dt);
+            foot.appendChild(sel);
+
+            card.appendChild(proj);
+            card.appendChild(ttl);
+            card.appendChild(foot);
+            cards.appendChild(card);
+          });
+
+          colEl.appendChild(cards);
+          board.appendChild(colEl);
+        });
+      }
+
+      /* ---- VIEW 4: IDEA INBOX ---- */
+      function renderIdeas() {
+        const list = document.getElementById('idea-list');
+        list.innerHTML = '';
+        state.ideas.forEach(idea => {
+          const row = document.createElement('div');
+          row.className = 'task-row';
+
+          const left = document.createElement('div');
+          left.style.flex = '1';
+          const p = document.createElement('span');
+          p.className = 'task-proj-label';
+          p.textContent = idea.project + ':';
+          left.appendChild(p);
+          left.appendChild(document.createTextNode(idea.text));
+
+          const right = document.createElement('div');
+          right.style.display = 'flex';
+          right.style.alignItems = 'center';
+          right.style.gap = '8px';
+
+          const dt = document.createElement('span');
+          dt.className = 'task-date-meta';
+          dt.textContent = fmtMonthDay(idea.date);
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'icon-btn';
+          del.title = 'Remove idea';
+          del.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          del.addEventListener('click', () => {
+            state.ideas = state.ideas.filter(x => x.id !== idea.id);
+            saveData();
+            renderAll();
+          });
+
+          right.appendChild(dt);
+          right.appendChild(del);
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+      }
+
+      /* ---- POPOVER: COMMENTS, IMAGES, COLUMNS, ADD PROJECT ---- */
+      function openPopover(cfg) {
+        activePopover = cfg;
+        document.getElementById('side-popover').classList.remove('is-hidden');
+        syncScrim();
+        renderPopover();
+      }
+
+      function appendCommentsUI(container, row, autoFocus) {
+        const list = document.createElement('div');
+        list.style.display = 'flex';
+        list.style.flexDirection = 'column';
+        list.style.gap = '8px';
+
+        (row.comments || []).forEach(c => {
+          const item = document.createElement('div');
+          item.className = 'comment-item';
+          const meta = document.createElement('div');
+          meta.className = 'comment-meta';
+          const dt = document.createElement('span');
+          dt.textContent = fmtMonthDay(c.date);
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'icon-btn';
+          del.setAttribute('aria-label', 'Delete comment');
+          del.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          del.addEventListener('click', () => {
+            row.comments = (row.comments || []).filter(x => x.id !== c.id);
+            touchRow(row);
+            saveData();
+            renderAll();
+            renderPopover();
+          });
+          meta.appendChild(dt);
+          meta.appendChild(del);
+          const body = document.createElement('div');
+          body.style.whiteSpace = 'pre-wrap';
+          body.textContent = c.text;
+          item.appendChild(meta);
+          item.appendChild(body);
+          list.appendChild(item);
+        });
+        container.appendChild(list);
+
+        const composer = document.createElement('div');
+        composer.style.display = 'flex';
+        composer.style.flexDirection = 'column';
+        composer.style.gap = '8px';
+
+        const ta = document.createElement('textarea');
+        ta.className = 'field';
+        ta.rows = 3;
+        ta.placeholder = 'Write a comment... (Cmd/Ctrl + Enter to add)';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.style.width = 'fit-content';
+        btn.textContent = 'Add comment';
+
+        const addComment = () => {
+          const txt = ta.value.trim();
+          if (!txt) { ta.focus(); return; }
+          if (!Array.isArray(row.comments)) row.comments = [];
+          row.comments.push({
+            id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date: todayISO(),
+            text: txt
+          });
+          ta.value = '';
+          touchRow(row);
+          saveData();
+          renderAll();
+          renderPopover();
+          const nextTa = document.querySelector('#side-popover textarea[placeholder*="Write a comment"]');
+          if (nextTa) nextTa.focus();
+        };
+
+        btn.addEventListener('click', addComment);
+        ta.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            addComment();
+          }
+        });
+
+        composer.appendChild(ta);
+        composer.appendChild(btn);
+        container.appendChild(composer);
+        if (autoFocus) setTimeout(() => ta.focus(), 20);
+      }
+
+      function appendImagesUI(container, row) {
+        const uploadLabel = document.createElement('label');
+        uploadLabel.className = 'btn';
+        uploadLabel.style.width = 'fit-content';
+        uploadLabel.textContent = '+ Attach image (JPG/PNG/WebP)';
+        const fileInp = document.createElement('input');
+        fileInp.type = 'file';
+        fileInp.accept = 'image/jpeg,image/png,image/webp,image/gif';
+        fileInp.style.display = 'none';
+        fileInp.addEventListener('change', () => {
+          const file = fileInp.files && fileInp.files[0];
+          fileInp.value = '';
+          if (!file) return;
+          if (!ALLOWED_IMG_TYPES.has(file.type)) {
+            showToast('Only JPG, PNG, WebP, or GIF images are allowed.');
+            return;
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            showToast('Image exceeds 10 MB limit.');
+            return;
+          }
+          compressImage(file, (dataUrl) => {
+            const safeUrl = safeImageDataUrl(dataUrl);
+            if (!safeUrl) {
+              showToast('Could not safely encode image.');
+              return;
+            }
+            if (!Array.isArray(row.images)) row.images = [];
+            row.images.push({ id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: file.name.slice(0, 28), dataUrl: safeUrl });
+            touchRow(row);
+            saveData();
+            renderAll();
+            renderPopover();
+          });
+        });
+        uploadLabel.appendChild(fileInp);
+        container.appendChild(uploadLabel);
+
+        const grid = document.createElement('div');
+        grid.className = 'thumb-grid';
+        (row.images || []).forEach(img => {
+          const safeUrl = safeImageDataUrl(img.dataUrl);
+          if (!safeUrl) return;
+          const card = document.createElement('div');
+          card.className = 'thumb-card';
+          const el = document.createElement('img');
+          el.src = safeUrl;
+          el.alt = img.name;
+          el.addEventListener('click', () => {
+            document.getElementById('lightbox-img').src = safeUrl;
+            document.getElementById('lightbox').classList.remove('is-hidden');
+          });
+          const foot = document.createElement('div');
+          foot.className = 'thumb-foot';
+          const nm = document.createElement('span');
+          nm.style.overflow = 'hidden';
+          nm.style.textOverflow = 'ellipsis';
+          nm.textContent = img.name;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'icon-btn';
+          del.setAttribute('aria-label', 'Delete attachment');
+          del.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          del.addEventListener('click', () => {
+            row.images = (row.images || []).filter(x => x.id !== img.id);
+            touchRow(row);
+            saveData();
+            renderAll();
+            renderPopover();
+          });
+          foot.appendChild(nm);
+          foot.appendChild(del);
+          card.appendChild(el);
+          card.appendChild(foot);
+          grid.appendChild(card);
+        });
+        container.appendChild(grid);
+      }
+
+      function renderPopover() {
+        if (!activePopover) return;
+        const pop = document.getElementById('side-popover');
+        pop.innerHTML = '';
+
+        const head = document.createElement('div');
+        head.className = 'drawer-head';
+        const h = document.createElement('span');
+        h.className = 'drawer-title';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'icon-btn';
+        close.setAttribute('aria-label', 'Close panel');
+        close.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        close.addEventListener('click', closeAllOverlays);
+        head.appendChild(h);
+        head.appendChild(close);
+        pop.appendChild(head);
+
+        if (activePopover.type === 'row-details') {
+          const { metrics } = computeRowMetrics();
+          const row = state.rows.find(r => r.id === activePopover.rowId);
+          if (!row) { closeAllOverlays(); return; }
+          const m = metrics.get(row.id);
+          const isParent = !row.parentId;
+          h.textContent = isParent ? `Project #${m.num}` : `Task #${m.num}`;
+
+          // Full multi-line title editor
+          const titleField = document.createElement('div');
+          titleField.className = 'detail-field';
+          const titleLbl = document.createElement('label');
+          titleLbl.className = 'detail-label';
+          titleLbl.textContent = isParent ? 'Project name' : 'Full task description';
+          const titleTa = document.createElement('textarea');
+          titleTa.className = 'field';
+          titleTa.rows = 3;
+          titleTa.value = row.title;
+          titleTa.addEventListener('change', () => {
+            const val = titleTa.value.trim();
+            if (val) {
+              row.title = val;
+              touchRow(row);
+              saveData();
+              renderAll();
+            }
+          });
+          titleField.appendChild(titleLbl);
+          titleField.appendChild(titleTa);
+          pop.appendChild(titleField);
+
+          // Structured metadata grid
+          const grid = document.createElement('div');
+          grid.className = 'detail-grid';
+
+          // Status
+          const stBox = document.createElement('div');
+          stBox.className = 'detail-field';
+          stBox.innerHTML = '<span class="detail-label">Status</span>';
+          if (isParent) {
+            const pill = document.createElement('span');
+            pill.className = `status-pill ${statusClass(m.status)}`;
+            pill.style.width = 'fit-content';
+            pill.textContent = `${m.status} (${m.done}/${m.total})`;
+            stBox.appendChild(pill);
+          } else {
+            const sel = document.createElement('select');
+            sel.className = 'select-field';
+            STATUSES.forEach(st => {
+              const o = document.createElement('option');
+              o.value = st;
+              o.textContent = st;
+              if (st === row.status) o.selected = true;
+              sel.appendChild(o);
+            });
+            sel.addEventListener('change', () => {
+              row.status = sel.value;
+              touchRow(row);
+              saveData();
+              renderAll();
+              renderPopover();
+            });
+            stBox.appendChild(sel);
+          }
+          grid.appendChild(stBox);
+
+          // Track (Revenue vs R&D)
+          const trkBox = document.createElement('div');
+          trkBox.className = 'detail-field';
+          trkBox.innerHTML = '<span class="detail-label">Focus Track</span>';
+          const trkSel = document.createElement('select');
+          trkSel.className = 'select-field';
+          [['revenue', 'Revenue & Outreach'], ['rd', 'R&D']].forEach(([v, l]) => {
+            const o = document.createElement('option');
+            o.value = v;
+            o.textContent = l;
+            if (row.track === v) o.selected = true;
+            trkSel.appendChild(o);
+          });
+          trkSel.addEventListener('change', () => {
+            row.track = trkSel.value;
+            if (!row.custom) row.custom = {};
+            row.custom.track = trkSel.value === 'revenue' ? 'Revenue & Outreach' : 'R&D';
+            touchRow(row);
+            saveData();
+            renderAll();
+          });
+          trkBox.appendChild(trkSel);
+          grid.appendChild(trkBox);
+
+          // Start & End dates
+          if (!isParent) {
+            const sBox = document.createElement('div');
+            sBox.className = 'detail-field';
+            sBox.innerHTML = `<span class="detail-label">Start (${esc(fmtMonthDay(row.start))})</span>`;
+            const sInp = document.createElement('input');
+            sInp.type = 'date';
+            sInp.className = 'field tabular';
+            sInp.value = row.start;
+            sInp.addEventListener('change', () => {
+              if (!sInp.value) return;
+              row.start = safeISODate(sInp.value, row.start);
+              if (row.end < row.start) row.end = row.start;
+              touchRow(row);
+              saveData();
+              renderAll();
+              renderPopover();
+            });
+            sBox.appendChild(sInp);
+            grid.appendChild(sBox);
+
+            const eBox = document.createElement('div');
+            eBox.className = 'detail-field';
+            eBox.innerHTML = `<span class="detail-label">End (${esc(fmtMonthDay(row.end))} · ${durationDays(row.start, row.end)}d)</span>`;
+            const eInp = document.createElement('input');
+            eInp.type = 'date';
+            eInp.className = 'field tabular';
+            eInp.value = row.end;
+            eInp.addEventListener('change', () => {
+              if (!eInp.value) return;
+              row.end = safeISODate(eInp.value, row.end);
+              if (row.end < row.start) row.start = row.end;
+              touchRow(row);
+              saveData();
+              renderAll();
+              renderPopover();
+            });
+            eBox.appendChild(eInp);
+            grid.appendChild(eBox);
+          }
+
+          // Custom columns (excluding track which has dedicated selector above)
+          (state.customColumns || []).filter(c => c.id !== 'track').forEach(col => {
+            const cBox = document.createElement('div');
+            cBox.className = 'detail-field';
+            const lbl = document.createElement('span');
+            lbl.className = 'detail-label';
+            lbl.textContent = col.label;
+            const inp = document.createElement('input');
+            inp.type = col.type === 'number' ? 'number' : (col.type === 'date' ? 'date' : 'text');
+            inp.className = 'field';
+            inp.value = (row.custom && row.custom[col.id]) || '';
+            inp.addEventListener('change', () => {
+              if (!row.custom) row.custom = {};
+              row.custom[col.id] = inp.value;
+              touchRow(row);
+              saveData();
+              renderAll();
+            });
+            cBox.appendChild(lbl);
+            cBox.appendChild(inp);
+            grid.appendChild(cBox);
+          });
+
+          pop.appendChild(grid);
+
+          // Embedded Comments section
+          const cSec = document.createElement('div');
+          cSec.className = 'detail-section';
+          const cTitle = document.createElement('div');
+          cTitle.className = 'detail-label';
+          cTitle.textContent = `Comments (${(row.comments || []).length})`;
+          cSec.appendChild(cTitle);
+          appendCommentsUI(cSec, row, false);
+          pop.appendChild(cSec);
+
+          // Embedded Images section
+          const iSec = document.createElement('div');
+          iSec.className = 'detail-section';
+          const iTitle = document.createElement('div');
+          iTitle.className = 'detail-label';
+          iTitle.textContent = `Attachments (${(row.images || []).length})`;
+          iSec.appendChild(iTitle);
+          appendImagesUI(iSec, row);
+          pop.appendChild(iSec);
+
+          // Delete button at bottom
+          const foot = document.createElement('div');
+          foot.className = 'detail-section';
+          const delRowBtn = document.createElement('button');
+          delRowBtn.type = 'button';
+          delRowBtn.className = 'btn is-danger';
+          delRowBtn.style.width = 'fit-content';
+          delRowBtn.textContent = isParent ? 'Delete project & subtasks' : 'Delete task';
+          delRowBtn.addEventListener('click', () => {
+            closeAllOverlays();
+            deleteRow(row.id);
+          });
+          foot.appendChild(delRowBtn);
+          pop.appendChild(foot);
+        }
+
+        if (activePopover.type === 'comments') {
+          const row = state.rows.find(r => r.id === activePopover.rowId);
+          if (!row) return;
+          h.textContent = 'Comments';
+
+          const sub = document.createElement('div');
+          sub.className = 'setting-desc';
+          sub.textContent = row.title;
+          pop.appendChild(sub);
+
+          appendCommentsUI(pop, row, true);
+        }
+
+        if (activePopover.type === 'images') {
+          const row = state.rows.find(r => r.id === activePopover.rowId);
+          if (!row) return;
+          h.textContent = 'Attachments';
+
+          const sub = document.createElement('div');
+          sub.className = 'setting-desc';
+          sub.textContent = row.title;
+          pop.appendChild(sub);
+
+          appendImagesUI(pop, row);
+        }
+
+        if (activePopover.type === 'add-col') {
+          h.textContent = 'Columns & Order';
+
+          const hint = document.createElement('div');
+          hint.className = 'setting-desc';
+          hint.textContent = 'Drag column headers directly in the sheet, or reorder below. # and Task stay pinned left.';
+          pop.appendChild(hint);
+
+          const cols = getOrderedColumns();
+          cols.forEach((col, idx) => {
+            const row = document.createElement('div');
+            row.className = 'comment-item';
+            row.style.flexDirection = 'row';
+            row.style.justifyContent = 'space-between';
+            row.style.alignItems = 'center';
+
+            const info = document.createElement('span');
+            info.textContent = col.custom ? `${col.label} (${col.custom.type})` : col.label;
+
+            const ctrls = document.createElement('div');
+            ctrls.style.display = 'flex';
+            ctrls.style.alignItems = 'center';
+            ctrls.style.gap = '2px';
+
+            const up = document.createElement('button');
+            up.type = 'button';
+            up.className = 'icon-btn';
+            up.title = 'Move left';
+            up.disabled = idx === 0;
+            up.style.opacity = idx === 0 ? '0.35' : '1';
+            up.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>';
+            up.addEventListener('click', () => { nudgeColumnKey(col.key, -1); renderPopover(); });
+
+            const dn = document.createElement('button');
+            dn.type = 'button';
+            dn.className = 'icon-btn';
+            dn.title = 'Move right';
+            dn.disabled = idx === cols.length - 1;
+            dn.style.opacity = idx === cols.length - 1 ? '0.35' : '1';
+            dn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>';
+            dn.addEventListener('click', () => { nudgeColumnKey(col.key, 1); renderPopover(); });
+
+            ctrls.appendChild(up);
+            ctrls.appendChild(dn);
+
+            if (col.custom) {
+              const del = document.createElement('button');
+              del.type = 'button';
+              del.className = 'icon-btn';
+              del.title = 'Remove custom column';
+              del.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+              del.addEventListener('click', () => {
+                state.customColumns = state.customColumns.filter(c => c.id !== col.custom.id);
+                state.rows.forEach(r => { if (r.custom) delete r.custom[col.custom.id]; });
+                prefs.columnOrder = (prefs.columnOrder || []).filter(k => k !== col.key);
+                savePrefs();
+                saveData();
+                renderAll();
+                renderPopover();
+              });
+              ctrls.appendChild(del);
+            }
+
+            row.appendChild(info);
+            row.appendChild(ctrls);
+            pop.appendChild(row);
+          });
+
+          const resetOrd = document.createElement('button');
+          resetOrd.type = 'button';
+          resetOrd.className = 'btn';
+          resetOrd.style.width = 'fit-content';
+          resetOrd.textContent = 'Reset column order';
+          resetOrd.addEventListener('click', () => {
+            prefs.columnOrder = ['status', 'start', 'end', 'dur', 'dep', 'updated', ...(state.customColumns || []).map(c => `col:${c.id}`)];
+            savePrefs();
+            renderSheetAndGantt();
+            renderPopover();
+          });
+          pop.appendChild(resetOrd);
+
+          const form = document.createElement('form');
+          form.style.display = 'flex';
+          form.style.flexDirection = 'column';
+          form.style.gap = '10px';
+          form.style.marginTop = '8px';
+          form.style.paddingTop = '10px';
+          form.style.borderTop = '1px solid var(--line)';
+
+          const inp = document.createElement('input');
+          inp.className = 'field';
+          inp.placeholder = 'New column name (e.g. Priority, Client)';
+          inp.required = true;
+
+          const sel = document.createElement('select');
+          sel.className = 'select-field';
+          [['text', 'Text'], ['number', 'Number'], ['date', 'Date']].forEach(([v, l]) => {
+            const o = document.createElement('option');
+            o.value = v;
+            o.textContent = l;
+            sel.appendChild(o);
+          });
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn';
+          btn.style.width = 'fit-content';
+          btn.textContent = '+ Add column';
+
+          form.appendChild(inp);
+          form.appendChild(sel);
+          form.appendChild(btn);
+
+          const commitCol = (e) => {
+            if (e) e.preventDefault();
+            const label = inp.value.trim().slice(0, 40);
+            if (!label) {
+              inp.focus();
+              return;
+            }
+            const newId = 'col_' + Date.now();
+            state.customColumns.push({ id: newId, label, type: sel.value });
+            prefs.columnOrder = [...getOrderedColumns().map(c => c.key).filter(k => k !== `col:${newId}`), `col:${newId}`];
+            savePrefs();
+            saveData();
+            closeAllOverlays();
+            renderAll();
+            requestAnimationFrame(() => {
+              sheetPane.scrollLeft = sheetPane.scrollWidth;
+            });
+            showToast(`Added column "${label}" to sheet.`);
+          };
+          form.addEventListener('submit', commitCol);
+          btn.addEventListener('click', commitCol);
+          pop.appendChild(form);
+          setTimeout(() => inp.focus(), 20);
+        }
+
+        if (activePopover.type === 'add-project') {
+          h.textContent = 'New Project';
+          const form = document.createElement('form');
+          form.style.display = 'flex';
+          form.style.flexDirection = 'column';
+          form.style.gap = '10px';
+
+          const titleInp = document.createElement('input');
+          titleInp.className = 'field';
+          titleInp.placeholder = 'Project title (e.g. Website relaunch)';
+          titleInp.required = true;
+
+          const shortInp = document.createElement('input');
+          shortInp.className = 'field';
+          shortInp.placeholder = 'Short tag (e.g. Website)';
+
+          const btn = document.createElement('button');
+          btn.type = 'submit';
+          btn.className = 'btn';
+          btn.style.width = 'fit-content';
+          btn.textContent = 'Create project';
+
+          form.appendChild(titleInp);
+          form.appendChild(shortInp);
+          form.appendChild(btn);
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = titleInp.value.trim();
+            if (!title) return;
+            const tag = shortInp.value.trim() || title.split('—')[0].trim();
+            const t = todayISO();
+            state.rows.push({
+              id: 'proj_' + Date.now(),
+              parentId: null,
+              collapsed: false,
+              title,
+              project: tag,
+              status: 'To Do',
+              start: t,
+              end: addDays(t, 7),
+              deps: [],
+              comments: [],
+              images: [],
+              custom: { owner: '' }
+            });
+            saveData();
+            closeAllOverlays();
+            renderAll();
+            showToast(`Added project "${title}".`);
+          });
+          pop.appendChild(form);
+          setTimeout(() => titleInp.focus(), 20);
+        }
+      }
+
+      function compressImage(file, cb) {
+        const reader = new FileReader();
+        reader.onerror = () => showToast('Failed to read image file.');
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => showToast('Invalid or corrupted image file.');
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            cb(c.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ---- PRIVATE GITHUB SYNC ADAPTER (Hardened Path Validation & UTF-8 Base64) ---- */
+      function validateGhConfig(cfg) {
+        if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(cfg.repo) || cfg.repo.split('/').some(s => s === '.' || s === '..')) {
+          return 'Invalid repo format. Use owner/repo.';
+        }
+        if (!/^[A-Za-z0-9._/-]+$/.test(cfg.branch) || cfg.branch.includes('..') || cfg.branch.startsWith('/') || cfg.branch.endsWith('/')) {
+          return 'Invalid branch name.';
+        }
+        const segs = cfg.path.split('/');
+        if (!segs.length || segs.some(s => !s || s === '.' || s === '..' || /[\\?#]/.test(s))) {
+          return 'Invalid file path.';
+        }
+        if (!cfg.token) return 'Enter a Fine-Grained GitHub token first.';
+        return null;
+      }
+
+      function buildGhContentsUrl(cfg) {
+        const [owner, repo] = cfg.repo.split('/');
+        const encodedPath = cfg.path.split('/').map(encodeURIComponent).join('/');
+        return `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+      }
+
+      function loadGhConfig() {
+        try {
+          const cfg = JSON.parse(localStorage.getItem(STORAGE_GH) || '{}');
+          document.getElementById('gh-repo').value = cfg.repo || '';
+          document.getElementById('gh-branch').value = cfg.branch || 'main';
+          document.getElementById('gh-path').value = cfg.path || 'pm-data.json';
+          const sessionOnly = cfg.sessionOnly !== false;
+          document.getElementById('gh-session-only').checked = sessionOnly;
+          const tok = sessionOnly ? sessionStorage.getItem(STORAGE_GH_TOKEN) : localStorage.getItem(STORAGE_GH_TOKEN);
+          if (tok) document.getElementById('gh-token').value = tok;
+        } catch {}
+      }
+
+      function getGhConfig() {
+        return {
+          repo: document.getElementById('gh-repo').value.trim(),
+          branch: document.getElementById('gh-branch').value.trim() || 'main',
+          path: document.getElementById('gh-path').value.trim() || 'pm-data.json',
+          token: document.getElementById('gh-token').value.trim(),
+          sessionOnly: document.getElementById('gh-session-only').checked
+        };
+      }
+
+      function saveGhConfig() {
+        const cfg = getGhConfig();
+        localStorage.setItem(STORAGE_GH, JSON.stringify({ repo: cfg.repo, branch: cfg.branch, path: cfg.path, sessionOnly: cfg.sessionOnly }));
+        sessionStorage.removeItem(STORAGE_GH_TOKEN);
+        localStorage.removeItem(STORAGE_GH_TOKEN);
+        if (cfg.token) {
+          if (cfg.sessionOnly) sessionStorage.setItem(STORAGE_GH_TOKEN, cfg.token);
+          else localStorage.setItem(STORAGE_GH_TOKEN, cfg.token);
+        }
+        document.getElementById('gh-status').textContent = cfg.token
+          ? `Sync settings saved (${cfg.sessionOnly ? 'session-only token' : 'persistent token'}).`
+          : 'Sync settings saved (no token stored).';
+      }
+
+      function clearGhToken() {
+        document.getElementById('gh-token').value = '';
+        sessionStorage.removeItem(STORAGE_GH_TOKEN);
+        localStorage.removeItem(STORAGE_GH_TOKEN);
+        document.getElementById('gh-status').textContent = 'Token cleared from this browser.';
+        showToast('GitHub token cleared.');
+      }
+
+      async function ghPull() {
+        const cfg = getGhConfig();
+        const status = document.getElementById('gh-status');
+        const errMsg = validateGhConfig(cfg);
+        if (errMsg) { status.textContent = errMsg; return; }
+
+        status.textContent = 'Pulling pm-data.json from GitHub...';
+        try {
+          const url = `${buildGhContentsUrl(cfg)}?ref=${encodeURIComponent(cfg.branch)}`;
+          const res = await fetch(url, {
+            headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (res.status === 401 || res.status === 403) throw new Error('Unauthorized — check Fine-Grained token scope/expiry.');
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          if (json.encoding !== 'base64' || !json.content) throw new Error('File exceeds 1 MB Contents API limit or missing content.');
+          const parsed = sanitizeState(JSON.parse(base64ToUtf8(json.content)));
+          if (!parsed) throw new Error('Invalid pm-data.json schema.');
+          state = parsed;
+          saveData();
+          renderAll();
+          status.textContent = `Pulled latest pm-data.json (${state.updatedAt}).`;
+          showToast('Pulled latest data from GitHub.');
+        } catch (err) {
+          status.textContent = `Pull failed: ${err.message}`;
+        }
+      }
+
+      async function ghPush() {
+        const cfg = getGhConfig();
+        const status = document.getElementById('gh-status');
+        const errMsg = validateGhConfig(cfg);
+        if (errMsg) { status.textContent = errMsg; return; }
+
+        const payload = JSON.stringify(state, null, 2);
+        if (payload.length > 950000) {
+          status.textContent = 'Push blocked: data exceeds ~950 KB GitHub Contents limit. Remove large images first.';
+          return;
+        }
+
+        status.textContent = 'Pushing pm-data.json to GitHub...';
+        try {
+          const url = buildGhContentsUrl(cfg);
+          let sha;
+          const headRes = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch)}`, {
+            headers: { Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (headRes.status === 200) {
+            const existing = await headRes.json();
+            sha = existing.sha;
+          } else if (headRes.status === 401 || headRes.status === 403) {
+            throw new Error('Unauthorized — check Fine-Grained token scope/expiry.');
+          } else if (headRes.status !== 404) {
+            throw new Error(`Preflight failed (HTTP ${headRes.status}).`);
+          }
+
+          const content = utf8ToBase64(payload);
+          const putRes = await fetch(url, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${cfg.token}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Sync Global PM (${todayISO()})`,
+              content,
+              branch: cfg.branch,
+              ...(sha ? { sha } : {})
+            })
+          });
+          if (putRes.status === 409) throw new Error('Conflict (409) — another device updated GitHub. Pull first.');
+          if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
+          status.textContent = `Pushed pm-data.json to ${cfg.repo} (${todayISO()}).`;
+          showToast('Pushed latest data to GitHub.');
+        } catch (err) {
+          status.textContent = `Push failed: ${err.message}`;
+        }
+      }
+
+      /* ---- ADD ROW HELPER ---- */
+      function addSubtask(parentId, title) {
+        const parentIdx = state.rows.findIndex(r => r.id === parentId);
+        const parent = state.rows[parentIdx];
+        if (!parent) return;
+        let insertAt = parentIdx + 1;
+        while (insertAt < state.rows.length && state.rows[insertAt].parentId === parentId) insertAt++;
+        const t = todayISO();
+        state.rows.splice(insertAt, 0, {
+          id: 't_' + Date.now(),
+          parentId,
+          title: title.trim(),
+          project: parent.project,
+          status: 'To Do',
+          start: t,
+          end: addDays(t, 2),
+          updatedAt: t,
+          deps: [],
+          comments: [],
+          images: [],
+          custom: { owner: '' }
+        });
+        parent.collapsed = false;
+        saveData();
+        renderAll();
+      }
+
+      function renderAll() {
+        applyPreferences();
+        renderGlobalChrome();
+        renderSheetAndGantt();
+        renderOverview();
+        renderKanban();
+        renderIdeas();
+      }
+
+      /* ---- SYNCED VERTICAL SCROLL BETWEEN SHEET & GANTT ---- */
+      const sheetPane = document.getElementById('sheet-pane');
+      const ganttPane = document.getElementById('gantt-pane');
+      let scrollLock = null;
+      sheetPane.addEventListener('scroll', () => {
+        if (scrollLock === 'gantt') return;
+        scrollLock = 'sheet';
+        ganttPane.scrollTop = sheetPane.scrollTop;
+        requestAnimationFrame(() => { if (scrollLock === 'sheet') scrollLock = null; });
+      });
+      ganttPane.addEventListener('scroll', () => {
+        if (scrollLock === 'sheet') return;
+        scrollLock = 'gantt';
+        sheetPane.scrollTop = ganttPane.scrollTop;
+        requestAnimationFrame(() => { if (scrollLock === 'gantt') scrollLock = null; });
+      });
+
+      /* ---- EVENT WIRING ---- */
+      document.getElementById('edge-trigger').addEventListener('click', () => setDrawer(!drawerOpen));
+      document.getElementById('close-drawer').addEventListener('click', closeAllOverlays);
+      document.getElementById('modal-scrim').addEventListener('click', closeAllOverlays);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllOverlays(); });
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          prefs.view = btn.dataset.view;
+          savePrefs();
+          closeAllOverlays();
+          applyPreferences();
+        });
+      });
+
+      const toggleTheme = () => {
+        prefs.theme = prefs.theme === 'light' ? 'dark' : 'light';
+        savePrefs();
+        applyPreferences();
+      };
+      document.getElementById('quick-theme-btn').addEventListener('click', toggleTheme);
+      document.getElementById('dock-theme-btn').addEventListener('click', toggleTheme);
+      document.getElementById('dock-more-btn').addEventListener('click', () => setDockMenu(!dockMenuOpen));
+
+      document.querySelectorAll('[data-nav-opt]').forEach(b => b.addEventListener('click', () => {
+        prefs.navStyle = b.dataset.navOpt;
+        savePrefs();
+        closeAllOverlays();
+        applyPreferences();
+      }));
+
+      document.querySelectorAll('[data-theme-opt]').forEach(b => b.addEventListener('click', () => {
+        prefs.theme = b.dataset.themeOpt;
+        savePrefs();
+        applyPreferences();
+      }));
+
+      const setZoom = (z) => {
+        prefs.zoom = z;
+        savePrefs();
+        renderAll();
+      };
+      document.getElementById('zoom-days').addEventListener('click', () => setZoom('days'));
+      document.getElementById('zoom-weeks').addEventListener('click', () => setZoom('weeks'));
+      document.querySelectorAll('[data-zoom-opt]').forEach(b => b.addEventListener('click', () => setZoom(b.dataset.zoomOpt)));
+
+      document.getElementById('focus-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-focus]');
+        if (!btn) return;
+        prefs.focusFilter = btn.dataset.focus;
+        savePrefs();
+        renderAll();
+      });
+
+      document.getElementById('sheet-project-filter').addEventListener('change', (e) => {
+        prefs.sheetFilter = e.target.value;
+        savePrefs();
+        renderSheetAndGantt();
+      });
+
+      document.getElementById('sheet-sort').addEventListener('change', (e) => {
+        prefs.sortBy = e.target.value;
+        savePrefs();
+        renderSheetAndGantt();
+      });
+
+      document.getElementById('kanban-project-filter').addEventListener('change', (e) => {
+        prefs.kanbanFilter = e.target.value;
+        savePrefs();
+        renderKanban();
+      });
+
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        state.rows.forEach(r => { if (!r.parentId) r.collapsed = false; });
+        saveData();
+        renderAll();
+      });
+
+      document.getElementById('btn-collapse-all').addEventListener('click', () => {
+        state.rows.forEach(r => { if (!r.parentId) r.collapsed = true; });
+        saveData();
+        renderAll();
+      });
+
+      document.getElementById('btn-add-col').addEventListener('click', () => openPopover({ type: 'add-col' }));
+      document.getElementById('btn-add-parent').addEventListener('click', () => openPopover({ type: 'add-project' }));
+
+      document.getElementById('sheet-add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('sheet-add-title');
+        if (!inp.value.trim()) return;
+        addSubtask(document.getElementById('sheet-add-parent').value, inp.value);
+        inp.value = '';
+      });
+
+      document.getElementById('overview-add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('overview-add-title');
+        if (!inp.value.trim()) return;
+        addSubtask(document.getElementById('overview-add-parent').value, inp.value);
+        inp.value = '';
+      });
+
+      document.getElementById('kanban-add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('kanban-add-title');
+        if (!inp.value.trim()) return;
+        addSubtask(document.getElementById('kanban-add-parent').value, inp.value);
+        inp.value = '';
+      });
+
+      document.getElementById('idea-add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('idea-text');
+        if (!inp.value.trim()) return;
+        state.ideas.unshift({
+          id: 'i_' + Date.now(),
+          date: todayISO(),
+          project: document.getElementById('idea-project').value,
+          text: inp.value.trim()
+        });
+        inp.value = '';
+        saveData();
+        renderAll();
+      });
+
+      document.getElementById('copy-tasks-md').addEventListener('click', () => {
+        const md = state.rows.filter(r => r.parentId).map(t => `- [${t.status === 'Done' ? 'x' : ' '}] **${t.project}:** ${t.title} (${fmtMonthDay(t.start)} – ${fmtMonthDay(t.end)})`).join('\n');
+        copyText(md, 'Copied tasks as Markdown.');
+      });
+
+      document.getElementById('copy-ideas-md').addEventListener('click', () => {
+        const md = state.ideas.map(i => `- **${i.date} [${i.project}]:** ${i.text}`).join('\n');
+        copyText(md, 'Copied ideas as Markdown.');
+      });
+
+      // Resizable split divider
+      const resizer = document.getElementById('split-resizer');
+      const splitShell = document.getElementById('split-shell');
+      resizer.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const startX = e.clientX;
+        const startW = sheetPane.getBoundingClientRect().width;
+        const totalW = splitShell.getBoundingClientRect().width;
+        const onMove = (ev) => {
+          const next = Math.max(300, Math.min(totalW - 260, startW + (ev.clientX - startX)));
+          sheetPane.style.width = `${(next / totalW) * 100}%`;
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      document.querySelectorAll('[data-mpane]').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-mpane]').forEach(x => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        splitShell.setAttribute('data-mobile-pane', b.dataset.mpane);
+      }));
+
+      document.getElementById('lightbox').addEventListener('click', () => {
+        document.getElementById('lightbox').classList.add('is-hidden');
+      });
+
+      document.getElementById('gh-save-cfg').addEventListener('click', saveGhConfig);
+      document.getElementById('gh-pull').addEventListener('click', ghPull);
+      document.getElementById('gh-push').addEventListener('click', ghPush);
+      document.getElementById('gh-clear-token').addEventListener('click', clearGhToken);
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `pm-data-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Downloaded pm-data.json backup.');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onerror = () => showToast('Failed to read JSON file.');
+        reader.onload = () => {
+          try {
+            const parsed = sanitizeState(JSON.parse(reader.result));
+            if (!parsed) throw new Error('Invalid format');
+            state = parsed;
+            saveData();
+            renderAll();
+            showToast('Imported pm-data.json successfully.');
+          } catch {
+            showToast('Import failed: invalid pm-data.json file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Two-step inline reset confirmation (zero ugly native confirm())
+      const resetBtn = document.getElementById('btn-reset-data');
+      let resetTimer = null;
+      resetBtn.addEventListener('click', () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.textContent = 'Click again to confirm reset';
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            resetArmed = false;
+            resetBtn.textContent = 'Reset to seed data';
+          }, 4000);
+          return;
+        }
+        clearTimeout(resetTimer);
+        resetArmed = false;
+        resetBtn.textContent = 'Reset to seed data';
+        state = sanitizeState(JSON.parse(JSON.stringify(SEED_DATA)));
+        saveData();
+        renderAll();
+        showToast('Reset to seed data.');
+      });
+
+      loadGhConfig();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
