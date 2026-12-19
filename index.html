@@ -1131,13 +1131,15 @@
     /* =========================================================================
        POPOVER DRAWER (COMMENTS, IMAGES, COLUMNS, NEW PROJECT, ROW ACTIONS)
        ========================================================================= */
+    /* Centre modal (19 Dec 2026): opens in the middle of the screen, not pinned far right */
     .side-popover {
       position: fixed;
-      top: 16px;
-      right: 16px;
-      bottom: 16px;
-      width: 420px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 640px;
       max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 64px);
       z-index: 95;
       border-radius: 16px;
       padding: 18px;
@@ -1147,6 +1149,35 @@
       gap: 12px;
       overflow-y: auto;
     }
+
+    /* Right-click row menu (sheet table) */
+    .row-menu {
+      position: fixed;
+      z-index: 97;
+      min-width: 210px;
+      padding: 6px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .row-menu-btn {
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: var(--fs-label);
+      text-align: left;
+      cursor: pointer;
+    }
+    .row-menu-btn:hover:not(:disabled) { background: var(--hover); }
+    .row-menu-btn:disabled { color: var(--ink-muted); cursor: default; opacity: 0.6; }
+    .row-menu-sep { height: 1px; margin: 4px 6px; background: var(--line); }
 
     .comment-item {
       padding: 10px 12px;
@@ -1596,6 +1627,9 @@
 
   <!-- Row Popover (Comments, Images, Columns, Add Project, Row Details) -->
   <aside id="side-popover" class="side-popover glass is-hidden" aria-label="Details panel"></aside>
+
+  <!-- Right-click row menu (sheet table) -->
+  <div id="row-menu" class="row-menu glass is-hidden" role="menu" aria-label="Row actions"></div>
 
   <!-- Image Lightbox -->
   <div id="lightbox" class="lightbox is-hidden">
@@ -2447,6 +2481,10 @@
           const tr = document.createElement('tr');
           if (isParent) tr.className = 'is-parent';
           tr.dataset.rowId = r.id;
+          tr.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            openRowMenu(r.id, e.clientX, e.clientY);
+          });
 
           const startDate = m.start;
           const endDate = m.end;
@@ -4114,6 +4152,180 @@
         renderAll();
       }
 
+      /* ---- RIGHT-CLICK ROW MENU: insert above/below, indent, outdent (19 Dec 2026) ----
+         Two levels only: project rows (no parentId) and subtask rows (parentId).
+         Indent moves a project (and its subtasks) under the project above it.
+         Outdent turns one subtask into a project, placed after its old project. */
+      function closeRowMenu() {
+        const menu = document.getElementById('row-menu');
+        if (menu) menu.classList.add('is-hidden');
+      }
+
+      function rowAboveInView(rowId) {
+        const { metrics, childrenByParent } = computeRowMetrics();
+        const visible = getVisibleSheetRows(metrics, childrenByParent);
+        const i = visible.findIndex(r => r.id === rowId);
+        return i > 0 ? visible[i - 1] : null;
+      }
+
+      function openRowMenu(rowId, x, y) {
+        const row = state.rows.find(r => r.id === rowId);
+        if (!row) return;
+        const menu = document.getElementById('row-menu');
+        menu.innerHTML = '';
+        const above = rowAboveInView(rowId);
+        const items = [
+          { label: 'Insert row above', fn: () => insertRowAt(rowId, 'above') },
+          { label: 'Insert row below', fn: () => insertRowAt(rowId, 'below') },
+          null,
+          { label: 'Indent (make subtask)', fn: () => indentRow(rowId), disabled: Boolean(row.parentId) || !above },
+          { label: 'Outdent (make project)', fn: () => outdentRow(rowId), disabled: !row.parentId }
+        ];
+        items.forEach(it => {
+          if (!it) {
+            const sep = document.createElement('div');
+            sep.className = 'row-menu-sep';
+            menu.appendChild(sep);
+            return;
+          }
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'row-menu-btn';
+          b.setAttribute('role', 'menuitem');
+          b.textContent = it.label;
+          b.disabled = Boolean(it.disabled);
+          b.addEventListener('click', () => { closeRowMenu(); it.fn(); });
+          menu.appendChild(b);
+        });
+        menu.classList.remove('is-hidden');
+        const w = menu.offsetWidth;
+        const h = menu.offsetHeight;
+        menu.style.left = Math.max(8, Math.min(x, window.innerWidth - w - 8)) + 'px';
+        menu.style.top = Math.max(8, Math.min(y, window.innerHeight - h - 8)) + 'px';
+      }
+
+      function snapshotRows() {
+        return JSON.stringify(state.rows);
+      }
+
+      function offerUndo(message, snap) {
+        showToast(message, 'Undo', () => {
+          state.rows = JSON.parse(snap);
+          saveData();
+          renderAll();
+        });
+      }
+
+      function focusRowTitle(rowId) {
+        requestAnimationFrame(() => {
+          const tr = document.querySelector(`#view-sheet tr[data-row-id="${rowId}"]`);
+          const inp = tr && tr.querySelector('.cell-input');
+          if (inp) { inp.focus(); inp.select(); }
+        });
+      }
+
+      function insertRowAt(targetId, where) {
+        const idx = state.rows.findIndex(r => r.id === targetId);
+        const target = state.rows[idx];
+        if (!target) return;
+        const t = todayISO();
+        const kids = state.rows.filter(r => r.parentId === target.id);
+        let parentId = target.parentId || null;
+        let insertAt = where === 'above' ? idx : idx + 1;
+
+        if (!target.parentId && where === 'below') {
+          if (kids.length && !target.collapsed) {
+            // Directly below an open project = its first subtask
+            parentId = target.id;
+            insertAt = idx + 1;
+          } else {
+            // Below a closed or empty project = next project, after its subtasks
+            const lastKid = kids.length ? state.rows.lastIndexOf(kids[kids.length - 1]) : idx;
+            insertAt = Math.max(idx, lastKid) + 1;
+          }
+        }
+
+        const parent = parentId ? state.rows.find(r => r.id === parentId) : null;
+        const ref = parent || target;
+        const row = {
+          id: (parentId ? 't_' : 'proj_') + Date.now(),
+          parentId,
+          title: 'New row',
+          project: ref.project,
+          status: 'To Do',
+          start: t,
+          end: addDays(t, parentId ? 2 : 7),
+          updatedAt: t,
+          deps: [],
+          comments: [],
+          images: [],
+          custom: { owner: '' }
+        };
+        if (!parentId) row.collapsed = false;
+        if (ref.track) row.track = ref.track;
+        state.rows.splice(insertAt, 0, row);
+        if (parent) parent.collapsed = false;
+        saveData();
+        renderAll();
+        focusRowTitle(row.id);
+      }
+
+      function indentRow(rowId) {
+        const row = state.rows.find(r => r.id === rowId);
+        if (!row || row.parentId) return;
+        const above = rowAboveInView(rowId);
+        if (!above) return;
+        const newParent = state.rows.find(r => r.id === (above.parentId || above.id));
+        if (!newParent || newParent.id === row.id) return;
+        const snap = snapshotRows();
+
+        // The row and its own subtasks all move under the new project (two levels only)
+        const moving = [row, ...state.rows.filter(r => r.parentId === row.id)];
+        const movingIds = new Set(moving.map(r => r.id));
+        state.rows = state.rows.filter(r => !movingIds.has(r.id));
+        moving.forEach(r => {
+          r.parentId = newParent.id;
+          r.project = newParent.project;
+          if (newParent.track) r.track = newParent.track;
+          touchRow(r);
+        });
+        delete row.collapsed;
+        const pIdx = state.rows.indexOf(newParent);
+        let insertAt = pIdx + 1;
+        state.rows.forEach((r, i) => { if (r.parentId === newParent.id && i + 1 > insertAt) insertAt = i + 1; });
+        state.rows.splice(insertAt, 0, ...moving);
+        newParent.collapsed = false;
+        saveData();
+        renderAll();
+        offerUndo(`Moved "${row.title}" under "${newParent.title}".`, snap);
+      }
+
+      function outdentRow(rowId) {
+        const row = state.rows.find(r => r.id === rowId);
+        if (!row || !row.parentId) return;
+        const oldParent = state.rows.find(r => r.id === row.parentId);
+        if (!oldParent) return;
+        const snap = snapshotRows();
+
+        // Safe rule: only this row moves. It becomes a project placed right after
+        // its old project's subtasks; the other subtasks stay where they are.
+        const followers = [];
+        const moving = [row];
+        const movingIds = new Set(moving.map(r => r.id));
+        state.rows = state.rows.filter(r => !movingIds.has(r.id));
+        row.parentId = null;
+        row.collapsed = false;
+        followers.forEach(r => { r.parentId = row.id; touchRow(r); });
+        touchRow(row);
+        const pIdx = state.rows.indexOf(oldParent);
+        let insertAt = pIdx + 1;
+        state.rows.forEach((r, i) => { if (r.parentId === oldParent.id && i + 1 > insertAt) insertAt = i + 1; });
+        state.rows.splice(insertAt, 0, ...moving);
+        saveData();
+        renderAll();
+        offerUndo(`"${row.title}" is now a project row.`, snap);
+      }
+
       function renderAll() {
         applyPreferences();
         renderGlobalChrome();
@@ -4144,7 +4356,11 @@
       document.getElementById('edge-trigger').addEventListener('click', () => setDrawer(!drawerOpen));
       document.getElementById('close-drawer').addEventListener('click', closeAllOverlays);
       document.getElementById('modal-scrim').addEventListener('click', closeAllOverlays);
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllOverlays(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeRowMenu(); closeAllOverlays(); } });
+      document.addEventListener('click', (e) => { if (!e.target.closest('#row-menu')) closeRowMenu(); });
+      document.addEventListener('contextmenu', (e) => { if (!e.target.closest('#view-sheet tr[data-row-id]')) closeRowMenu(); });
+      window.addEventListener('scroll', closeRowMenu, true);
+      window.addEventListener('resize', closeRowMenu);
 
       document.querySelectorAll('[data-view]').forEach(btn => {
         btn.addEventListener('click', () => {
